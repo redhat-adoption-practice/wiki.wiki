@@ -1,0 +1,17 @@
+== Avoid Creating Multiple Tasks when they can be Managed in one
+
+Instead of creating a task that ensures a folder exists and then another task to clean the existent content of the directory.
+
+Use:
+
+[source,yaml]
+----
+  - name: Ensure the installation directory exists and its clean
+    ansible.builtin.file:
+      path: "directory/"
+      state: "{{ item }}"
+      mode: '0755'
+    loop:
+      - absent
+      - directory
+----
