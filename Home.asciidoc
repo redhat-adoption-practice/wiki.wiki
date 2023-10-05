@@ -2,3 +2,4 @@ image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/Logo-HC
 
 = Red Hat Hybrid Cloud Ansible Adoption Practice wiki!
 
+include::https://github.com/redhat-adoption-practice/wiki/blob/main/docs/recommended_practices/gitops.adoc[]
