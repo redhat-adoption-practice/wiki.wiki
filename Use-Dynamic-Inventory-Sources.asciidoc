@@ -153,8 +153,6 @@ my_ansible_project/
 └── ...
 ----
 
-Following this method allows easy and understandable integration with GitHub https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment[Environments]
-
 image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/github-environments.png["github-environments"]
 
 NOTE: Regarding the usage of UUIDs, leveraging UUIDs as unique identifiers for hosts in Ansible is a recommended practice helping to prevent conflicts or duplication of records and ensuring that each host is uniquely identifiable, even if hostnames or other attributes change. When pulling hosts into Ansible, using UUIDs will strengthen the integrity of your inventory and improve overall system stability.
@@ -197,7 +195,7 @@ aws_profile: default
 aws_profile: "{{ lookup('env', 'AWS_PROFILE') | default('dev-profile', true) }}"
 ----
 
-The credential may be omitted if your Ansible controller runs on an EC2 instance with an assigned IAM Role. See the documentation for the controller https://docs.ansible.com/ansible-tower/latest/html/userguide/inventories.html#ug-source-ec2[for more details].
+The credential may be omitted if your Ansible controller runs on an EC2 instance with an assigned IAM Role.
 
 You can also use the ARN of the IAM role to assume to perform the inventory lookup. This can be useful for connecting across different accounts or limiting user access. To do so, you should specify the `iam_role_arn.` You should still provide AWS credentials with enough privilege to perform the `AssumeRole` action.
 
@@ -231,7 +229,7 @@ regions:
 After providing any required options, you can view the populated inventory with the command `ansible-inventory -i aws-example.yml --graph`:
 
 .AWS dynamic inventory graph
-[source]
+[source,shell]
 ----
 @all:
   |--@aws_ec2:
