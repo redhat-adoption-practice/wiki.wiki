@@ -31,7 +31,7 @@ all:
         webserver02:
         db01:
       vars:
-        description: Wordpress
+        description: WordPress
     webservers:
       hosts:
         webserver01:
@@ -95,7 +95,7 @@ yaml                Uses a specific YAML file as an inventory source
 
 = GitOps for Managing Ansible Inventories
 
-image::multistage-environment.png[]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/multistage-environment.png[]
 
 Working with multistage environments and maintaining separate inventories and group_vars directories for each operating environment is recommended in Ansible. This methodology promotes a clean and organized structure for your infrastructure management, providing several advantages:
 
@@ -109,7 +109,7 @@ Working with multistage environments and maintaining separate inventories and gr
 
 . *Granular Access Control*: Different teams or stakeholders might only require access to specific environments. Separating inventories and group_vars allows you to grant access to individual environments based on roles and responsibilities.
 
-Create separate directories for each environment within your Ansible project to implement this approach. Each directory should contain its inventory file and group_vars directory with environment-specific variables and configurations.
+To implement this approach, create separate directories for each environment within your Ansible project. Each directory should contain its inventory file and group_vars directory with environment-specific variables and configurations.
 
 .Example Ansible Project Git Repo
 [source,shell]
@@ -155,7 +155,7 @@ my_ansible_project/
 
 Following this method allows easy and understandable integration with GitHub https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment[Environments]
 
-image::github-environments.png[]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/github-environments.png[]
 
 NOTE: Regarding the usage of UUIDs, leveraging UUIDs as unique identifiers for hosts in Ansible is a recommended practice helping to prevent conflicts or duplication of records and ensuring that each host is uniquely identifiable, even if hostnames or other attributes change. When pulling hosts into Ansible, using UUIDs will strengthen the integrity of your inventory and improve overall system stability.
 
@@ -168,16 +168,33 @@ We set `aws_access_key,` `aws_secret_key,` and `security_token` inside the inven
 .AWS dynamic inventory using AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SECURITY_TOKEN
 [source,yaml]
 ----
-include::enablement/code/dynamic-inventories-recommended-practices/aws-inventory-1.yml[]
+---
+# aws-inventory.yml
+plugin: amazon.aws.aws_ec2
+
+# The access key for your AWS account.
+aws_access_key: <YOUR-AWS-ACCESS-KEY-HERE>
+# The secret access key for your AWS account.
+aws_secret_key: <YOUR-AWS-SECRET-KEY-HERE>
+# The security token for your AWS account. AWS_SECURITY_TOKEN is onnly supported for backward compatibility
+security_token: <YOUR-AWS-SECURITY-TOKEN-HERE>
 ----
 
 A second option is to use `AWS profiles.`
-The `profile` argument is mutually exclusive with the `aws_access_key,` `aws_secret_key` and `security_token` options. When no credentials are explicitly provided, the AWS SDK (`boto3`) that Ansible uses will fall back to its configuration files (typically `~/.aws/credentials`).
+The `profile` argument is mutually exclusive with the `aws_access_key,` `aws_secret_key` and `security_token` options. When no credentials are explicitly provided, Ansible's AWS SDK (`boto3`) will fall back to its configuration files (typically `~/.aws/credentials`).
 
-.AWS dynamic inventory using profile
+.AWS dynamic inventory using a profile
 [source,yaml]
 ----
-include::enablement/code/dynamic-inventories-recommended-practices/aws-inventory-2.yml[]
+---
+# aws-inventory.yml
+plugin: amazon.aws.aws_ec2
+
+# Attach the default AWS profile
+aws_profile: default
+
+# You could use Jinja2 to attach the AWS profile from the environment variable.
+aws_profile: "{{ lookup('env', 'AWS_PROFILE') | default('dev-profile', true) }}"
 ----
 
 The credential may be omitted if your Ansible controller runs on an EC2 instance with an assigned IAM Role. See the documentation for the controller https://docs.ansible.com/ansible-tower/latest/html/userguide/inventories.html#ug-source-ec2[for more details].
@@ -187,7 +204,11 @@ You can also use the ARN of the IAM role to assume to perform the inventory look
 .AWS dynamic inventory using the ARN of the IAM role
 [source,yaml]
 ----
-include::enablement/code/dynamic-inventories-recommended-practices/aws-inventory-3.yml[]
+---
+# aws-inventory.yml
+plugin: amazon.aws.aws_ec2
+
+iam_role_arn: arn:aws:iam::1234567890:role/assumed-ansible
 ----
 
 ==== Minimal Example
@@ -197,7 +218,14 @@ Fetch all hosts in `us-east-1`; the hostname is the public DNS if it exists, oth
 .AWS dynamic inventory example
 [source,yaml]
 ----
-include::enablement/code/dynamic-inventories-recommended-practices/aws-example.yml[]
+---
+# aws-example.yml
+plugin: amazon.aws.aws_ec2
+
+# This sets the region. If empty (the default) default, this will include all regions, except possibly
+# restricted ones like us-gov-west-1 and cn-north-1.
+regions:
+- us-east-1
 ----
 
 After providing any required options, you can view the populated inventory with the command `ansible-inventory -i aws-example.yml --graph`:
@@ -221,7 +249,7 @@ The second part configures the `Webhook,` but for this example, it is already se
 
 === Use Case: Generator Plugin to Manage Dynamic Inventories
 
-The `generator` inventory plugin is a Jinja2-based inventory plugin that allows you to generate hosts and groups from patterns. This can be useful for creating complex inventory structures dynamically or for generating inventory for constantly changing environments.
+The `generator` inventory plugin is a Jinja2-based inventory plugin that allows you to generate hosts and groups from patterns. This can be useful for dynamically creating complex inventory structures or generating inventory for constantly changing environments.
 
 The `generator` inventory plugin inputs a **YAML configuration** file. The configuration file defines the **hosts and groups you want to generate** and the variables you want to use in the Jinja2 templates.
 
@@ -230,7 +258,38 @@ Here is an example of a generator inventory configuration file:
 .container-playbook.yml playbook
 [source,yaml]
 ----
-include::enablement/code/dynamic-inventories-recommended-practices/inventory.config[]
+# inventory.config file in YAML Format
+plugin: ansible.builtin.generator
+strict: False
+hosts:
+  name: "{{ group }}-{{ application }}-{{ environment }}"
+  parents:
+    - name: "{{ group }}-{{ application }}-{{ environment }}"
+      parents:
+        - name: "{{ group }}-{{ application }}"
+          parents:
+            - name: "{{ group }}"
+            - name: "{{ application }}"
+        - name: "{{ application }}-{{ environment }}"
+          parents:
+            - name: "{{ application }}"
+              vars:
+                application: "{{ application }}"
+            - name: "{{ environment }}"
+              vars:
+                environment: "{{ environment }}"
+layers:
+  application:
+    - app1
+    - app2
+  environment:
+    - dev
+    - test
+    - prod
+  group:
+    - storage
+    - infrastructure
+    - network
 ----
 
 [IMPORTANT]
