@@ -53,7 +53,22 @@ Let's use the following playbook as an example:
 .container-playbook.yml playbook
 [source,yaml]
 ----
-include::enablement/code/gitops-recommended-practices/container-playbook.yml[]
+---
+- name: Configure a Color Application
+  hosts: appservers
+  become: true
+  tasks:
+    - name: Create a Color Container
+      containers.podman.podman_container:
+        name: colors
+        image: docker.io/mmumshad/simple-webapp-color:latest
+        state: started
+        network: host
+        ports:
+          - "{{ host_port }}:{{ container_port }}"
+        env:
+          APP_COLOR: "{{ color }}"
+          tree: "{{ tree }}"
 ----
 
 The `group_vars/all.yml` is where we will modify the container that will trigger changes in the repository.
