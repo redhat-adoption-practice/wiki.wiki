@@ -1,0 +1,38 @@
+= Tasks that run when changed should likely be handlers
+
+Suppose a task has a `when: result.changed` condition, it effectively acts as a handler. The recommended approach is to use notify and move tasks to handlers. Handlers can also be re-used!
+
+.Problematic code
+[source,yaml]
+----
+- name: Ensure system configuration facts are in place
+  ansible.builtin.copy:
+    src: facts/ansible_system_config.fact
+    dest: /etc/ansible/facts.d/ansible_system_config.fact
+    mode: '0755'
+  register: result
+  
+- name: Re-run setup module to utilize new custom facts
+  ansible.builtin.setup: ~
+  when: result is changed
+----
+
+.Correct code
+[source,yaml]
+----
+- name: Ensure system configuration facts are in place
+  ansible.builtin.copy:
+    src: facts/ansible_system_config.fact
+    dest: /etc/ansible/facts.d/ansible_system_config.fact
+    mode: '0755'
+  register: result
+  notify:
+        - Reload facts
+----
+
+.handlers/main.yml
+[source,yaml]
+----
+- name: Reload facts
+  ansible.builtin.setup: ~
+----
