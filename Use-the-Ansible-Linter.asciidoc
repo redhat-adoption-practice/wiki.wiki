@@ -1,0 +1,139 @@
+= Use the Ansible Linter
+
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/linter.png["linter",100,100,float="right",role="center"]
+
+Using an Ansible linter helps ensure the quality, consistency, and adherence to best practices in Ansible playbooks. A linter is a tool that analyzes the playbook code and provides feedback on potential issues, style violations, and optimizations.
+
+- *Selecting a linter*: Choose a reputable and widely used Ansible linter tool, such as `ansible-lint` or `yamllint.`
+
+- *Integration into the development workflow*: Integrate the linter into your development process, incorporating it into your CI/CD pipeline to automatically analyze playbooks and send notifications to inform developers about findings.
+
+- *Regularly run the linter*: Run the linter regularly, ideally after every change or before committing the code, to catch potential issues early and make it a practice to address linter warnings and errors promptly.
+
+- *Continuous improvement*: Learn from linter feedback and use it as an opportunity to improve your Ansible playbook development skills.
+
+Using an Ansible linter will result in more reliable and efficient Ansible playbooks.
+
+- *How to start*:
+
+The easiest way to install `ansible-lint` is with pip:
+
+.Install ansible-lint
+[source,shell]
+----
+$ pip install ansible-lint
+----
+
+Take this simple playbook, located on the path `~/ansible-playbooks` that creates a set of directories on a host:
+
+.create-directories.yml playbook - (Not working)
+[source,yaml]
+----
+---
+# create-directories.yaml
+- name: Playbook to Create Directories
+  hosts: localhost
+  tasks:
+    - name: Create Directories
+      ansible.builtin.file:
+      path: "{{ item }}"   # this is wrong, bad identation
+      state: directory     # this is wrong, bad identation
+      with_items:
+        - '~/Foo'
+        - '~/Bar
+        - '~/Baz
+----
+
+First, we need to move into the directory where the playbook is located and run the `ansible-lint` command:
+
+.ansible-lint first run
+[source,shell]
+----
+$ cd ~/ansible-playbook
+$ ansible-lint
+ERROR! conflicting action statements: ansible.builtin.file, path
+
+The error appears to be in '/home/user/ansible-playbooks/create-directories.yaml': line 5, column 7, but may be elsewhere in the file depending on the exact syntax problem.
+
+The offending line appears to be:
+
+  tasks:
+    - name: Create directories
+      ^ here
+
+Finished with 1 failure(s), 0 warning(s) on 1 file.
+----
+
+The linter identified an error beginning with the very first line of the first task telling you where to start looking. As the error is already identified with comments, you can fix the indentation errors.
+
+.create-directories.yml playbook (Fixed)
+[source,yaml]
+----
+---
+# create-directories.yaml
+- name: Playbook to Create Directories
+  hosts: localhost
+  tasks:
+    - name: Create Directories
+      ansible.builtin.file:
+        path: "{{ item }}"   # identation fixed
+        state: directory     # identation fixed
+      with_items:
+        - '~/Foo'
+        - '~/Bar
+        - '~/Baz
+----
+
+To confirm our fix, run the `ansible-lint` command again:
+
+.ansible-lint second run
+[source,shell]
+----
+$ cd ~/ansible-playbooks
+$ ansible-lint
+WARNING  Listing 2 violation(s) that are fatal
+risky-file-permissions: File permissions unset or incorrect
+create-directories.yml:4 Task/Handler: Create directories
+
+yaml: no new line character at the end of file (new-line-at-end-of-file)
+create-directories.yml:12
+----
+
+There's no error but a fatal warning from two separate rules this time. The `risky-file-permissions` module warns that the file permissions aren't specified in a task that creates folders.
+
+The `yaml` rule warns that there's no newline character at the end of the file.
+
+Fix the first error by specifying file permissions and the second error by adding a new line at the end of the YAML:
+
+.create-directories.yml playbook (Improved)
+[source,yaml]
+----
+---
+# create-directories.yaml
+- name: Playbook to Create Directories
+  hosts: localhost
+  tasks:
+    - name: Create Directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '775'          # file permissions added
+      with_items:
+        - '~/Foo'
+        - '~/Bar
+        - '~/Baz
+----
+
+Let's run the `ansible-lint` one more time:
+
+.ansible-lint last run
+[source,shell]
+----
+$ ansible-lint
+$
+----
+
+[NOTE]
+====
+No output means no error on the playbook analyzed.
+====
