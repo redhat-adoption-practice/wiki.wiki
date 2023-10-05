@@ -1,0 +1,365 @@
+= Execution Environments with Just Enough
+
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/simplify.png["simplify",100,100,float="right",role="center"]
+
+Place only the necessary components and dependencies on Execution Environments to optimize the size, performance, and security.
+
+- *Identify required components*: Evaluate the specific requirements of your Ansible project, including playbooks, roles, and collections. Determine the dependencies, libraries, and packages essential for your Ansible automation tasks.
+
+- *Exclude unnecessary components*: Exclude any components, dependencies, or packages not directly required for your project. Avoid including unused or redundant content in the execution environments to reduce their size and complexity.
+
+- *Evaluate third-party content*: Assess the necessity of third-party roles or collections used in your Ansible project.
+
+- *Keep environments lightweight*: Strive to maintain light execution environments to optimize resource usage and improve performance.
+
+- *Regularly review and update*: Periodically review the content and dependencies of your execution environments to ensure they remain current.
+
+- *Test and validate*: Validate the functionality and performance of your execution environments to ensure that the functionality of your Ansible playbooks and roles is not affected.
+
+This approach also simplifies the management and maintenance of the execution environments over time.
+
+- *How to start*:
+
+Red Hat Ansible Automation Platform 2.4 provides three prebuilt automation execution environments:
+
+[%header,cols="^.^17,^.^23,^.^60",width="100%", stripes=even]
+.Red Hat prebuild Execution Environments
+|===
+| Short name | Container image | Description
+| Supported     | `ee-supported-rhel8` | An automation execution environment based on `Ansible Core 2.14` that includes Red Hat Ansible Certified Content Collections and their software dependencies.
+| Minimal       | `ee-minimal-rhel8`   | A minimal automation execution environment based on `Ansible Core 2.14`.
+| Compatibility | `ee-29-rhel8`        | An automation execution environment based on `Ansible 2.9`.
+|===
+
+* The **supported** automation execution environment **includes some of the collections that Red Hat supports**. The automation content navigator and automation controller use it by default. Use this automation execution environment with your new playbooks.
+* The **minimal** automation execution environment **only includes the `ansible.builtin` collection**. You usually reserve it as a starting point to build custom automation execution environments.
+* The **compatibility** automation execution environment is based on Ansible 2.9, released before modules were unbundled from the core Ansible package into collections, which is useful when you want to run playbooks written for Ansible 2.9 (or Red Hat Ansible Automation Platform 1.2) that you still need to migrate to Red Hat Ansible Automation Platform 2.
+
+To verify which automation execution environments are available on your system, you can run the following:
+
+.automation execution environments available
+[source,shell]
+----
+$ ansible-navigator images
+----
+
+== Use Case: Playbooks using Old Versions of Ansible
+
+The following example shows how to run a playbook using the **Compatibility Automation Execution Environment**, which contains `Ansible 2.9` for compatibility with playbooks and content written for previous versions of the Ansible Automation Platform.
+
+Create working directory
+
+.Create working directory
+[source,shell]
+----
+$ mkdir -p ~/ee-compatible
+$ cd ~/ee-compatible
+----
+
+Create a playbook named `compatible-playbook.yml` with the next content:
+
+.compatible-playbook.yml
+[source,yaml]
+----
+include::enablement/code/execution-environment-recommended-practices/compatible-playbook.yml[]
+----
+
+[NOTE]
+====
+The tasks on the `compatible-playbook.yml` file are **NOT** using the FQCN (Full Qualify Collection Name) for the modules; that is the *old way* to write ansible playbooks, as the new method includes the FQCN for each module, for this example, to update the playbook the `yum` module should read `ansible.builtin.yum` and `systemd` becomes `ansible.builtin.systemd.`
+====
+
+The next command is going to download the automation execution environment image and then run the `compatible-playbook.yml` using the downloaded automation execution environment that uses an older version of Ansible, in this case, `Ansible 2.9`/`ee-29-rhel8.`
+
+.Run the `compatible-playbook` using the `ee-29-rhel8` EE
+[source,shell]
+----
+$ ansible-navigator run compatible-playbook.yml --eei registry.redhat.io/ansible-automation-platform-24/ee-29-rhel8:1.0 -m stdout
+----
+
+== Use Case: Playbooks Using Collections not Included in the Execution Environment
+
+The following use case shows how to find an automation execution environment that includes the required Ansible Content Collections that we need for our projects.
+
+Create working directory
+
+.Create working directory
+[source,shell]
+----
+$ mkdir -p ~/ee-custom
+$ cd ~/ee-custom
+----
+
+Create a playbook named `acl-playbook.yml` with the next content:
+
+.acl-playbook.yml
+[source,yaml]
+----
+include::enablement/code/execution-environment-recommended-practices/acl-playbook.yml[]
+----
+
+Identify the modules that the playbook uses.
+
+- `ansible.posix.acl`
+- `ansible.builtin.debug`
+
+NOTE: To successfully run the playbook, you need the `ansible.posix.acl` module, part of the `ansible.posix` Ansible Content Collection available in the Execution Environment.
+
+Use the `ansible-navigator images` command to pull the **Minimal Execution Environment** and analyze it.
+
+.Download the `ee-minimal-rhel8` Execution Environment
+[source,shell]
+----
+$ ansible-navigator images --eei registry.redhat.io/ansible-automation-platform/ee-minimal-rhel8:2.14
+----
+
+Press `**1**` to inspect this Execution Environment(`ee-minimal-rhel8`). Then, press `**2**` to select the **Ansible version and collections** option.
+
+.Analyzing the `ee-minimal-rhel8` Execution environment
+[source,shell]
+----
+0│---
+1│ansible:
+2│  collections:
+3│    details: {}
+4│    errors:
+5│    - |-
+6│      ERROR! - None of the provided paths were usable. Please specify a valid path with --collections-path
+7│  version:
+8│    details: ansible [core 2.14.6]
+----
+
+The resulting screen indicates that the Minimal Execution Environment **does not** contain any additional Ansible Content Collections, and it provides `Ansible Core 2.14.6`.
+
+Type `:q` and press `Enter` to exit the `ansible-navigator` command.
+
+IMPORTANT: The `ee-minimal-rhel8` Execution Environment **does not help run the `acl-playbook.yaml` playbook**.
+
+Let's do the same analysis with the Supported/`ee-supported-rhel8` Execution Environment.
+
+Use the `ansible-navigator` command to pull down and inspect the **Supported Automation Execution Environment**.
+
+.Download the `ee-supported-rhel8` Execution Environment
+[source,shell]
+----
+$ ansible-navigator images --eei registry.redhat.io/ansible-automation-platform-23/ee-supported-rhel8:1.0
+----
+
+Press `**2**` to inspect the `ee-supported-rhel8:1.0` Execution Environment. Then, press `**2**` to select the **Ansible version and collections** option.
+
+.Analyzing the `ee-supported-rhel8` Execution Environment
+[source,shell]
+----
+ 0│---
+ 1│ansible:
+ 2│  collections:
+ 3│    details:
+ 4│      amazon.aws: 5.1.0
+ 5│      ansible.controller: 4.3.0
+ 6│      ansible.netcommon: 4.1.0
+ 7│      ansible.network: 1.2.0
+ 8│      ansible.posix: 1.3.0
+ 9│      ansible.security: 1.0.0
+10│      ansible.snmp: 1.0.1
+11│      ansible.utils: 2.7.0
+12│      ansible.windows: 1.12.0
+13│      ansible.yang: 1.0.0
+14│      arista.eos: 6.0.0
+15│      cisco.asa: 4.0.0
+16│      cisco.ios: 4.4.0
+17│      cisco.iosxr: 5.0.0
+18│      cisco.nxos: 4.1.0
+19│      cloud.common: 2.1.2
+20│      frr.frr: 2.0.0
+21│      ibm.qradar: 2.1.0
+22│      junipernetworks.junos: 4.0.0
+23│      kubernetes.core: 2.3.2
+24│      openvswitch.openvswitch: 2.1.0
+25│      redhat.insights: 1.0.7
+26│      redhat.openshift: 2.2.0
+27│      redhat.rhv: 2.1.0
+28│      redhat.satellite: 3.3.0
+29│      servicenow.itsm: 1.3.3
+30│      splunk.es: 2.1.0
+31│      trendmicro.deepsec: 2.0.0
+32│      vmware.vmware_rest: 2.2.0
+33│      vyos.vyos: 4.0.0
+34│  version:
+35│    details: ansible [core 2.14.6]
+----
+
+The resulting screen indicates the **Supported Execution Environment** contains the `ansible.posix` Ansible Content Collection.
+
+Type `:q` and press `Enter` to exit the `ansible-navigator` command.
+
+IMPORTANT: The `ee-supported-rhel8` Execution Environment contains the `ansible.posix` Ansible Content Collection you need. **You can run the prebuilt playbook using this Execution Environment.**
+
+[NOTE]
+====
+With what we have observed thus far, we hypothesize that the **Minimal Execution Environment** won't work with the `acl-playbook.yml` because it does not include the `ansible.posix` Ansible Content Collection or any other Ansible Content Collection. And the **Supported Execution Environment** includes the necessary `ansible.posix`  Ansible Content Collection to successfully run the `acl-playbook.yml` playbook.
+====
+
+Let's confirm our hypothesis. Use the `ansible-navigator` command to run the `acl-playbook.yml` playbook using the **Minimal Execution Environment**.
+
+.Run the `acl-playbook.yml` using the `ee-minimal-rhel8` Execution Environment
+[source,shell]
+----
+$ ansible-navigator run acl-playbook.yml -m stdout --eei ee-minimal-rhel8:2.14
+ERROR! couldn\'t resolve module/action 'ansible.posix.acl'. This often indicates a misspelling, missing collection, or incorrect module path.
+
+The error appears to be in '/home/user/acl_playbook.yml': line 6, column 7, but may
+be elsewhere in the file, depending on the exact syntax problem.
+
+The offending line appears to be:
+
+  tasks:
+    - name: Obtain the ACLs for /var/www/html directory
+      ^ here
+Please review the log for errors.
+----
+
+As expected, the playbook cannot resolve the `ansible.posix.acl` module, causing it to fail.
+
+Use the `ansible-navigator` command to run the `acl-playbook.yml` playbook using the `ee-supported-rhel8:1.0` Execution Environment.
+
+.Run the `acl-playbook.yml` using the `ee-supported-rhel8` Execution Environment
+[source,shell]
+----
+$ ansible-navigator run acl-playbook.yml -m stdout --eei ee-supported-rhel8:1.0
+PLAY [Retrieving ACLs using the ansible.posix collection] **********************
+
+TASK [Obtain the ACLs for /var/www/html directory] *****************************
+ok: [node3]
+ok: [node2]
+ok: [node1]
+
+TASK [Print the ACLs obtained for /var/www/html directory] *********************
+ok: [node1] => {
+    "acl_info.acl": [
+        "user::rwx",
+        "group::r-x",
+        "other::r-x"
+    ]
+}
+ok: [node2] => {
+    "acl_info.acl": [
+        "user::rwx",
+        "group::r-x",
+        "other::r-x"
+    ]
+}
+ok: [node3] => {
+    "acl_info.acl": [
+        "user::rwx",
+        "group::r-x",
+        "other::r-x"
+    ]****
+}
+
+PLAY RECAP *********************************************************************
+node1                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node2                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node3                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+----
+
+IMPORTANT: The **Supported Execution Environment** contains the `ansible.posix` Ansible Content Collection, and the command succeeds.
+
+== Use Case, Creating and Sharing Ansible collections
+
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/share.png["share",100,100,float="left",role="center"]
+
+Ansible collections provide a structured and modular approach to packaging and distributing Ansible content.
+
+- *Utilize existing collections*: Find Ansible collections at the Ansible Galaxy or other reliable sources that provide pre-built modules, plugins, playbooks, and roles for specific use cases or technologies.
+
+- *Create custom collections*: Create your own Ansible collections to encapsulate and share reusable automation content within your organization. Follow Ansible's best practices and guidelines for creating collections, including naming conventions and structure.
+
+- *Version and distribute collections*: Apply versioning to your collections to ensure compatibility and track changes over time. Please make sure to document your custom collections' purpose, usage, and dependencies to facilitate their adoption and understanding.
+
+- *Collaborate and contribute*: Engage with the Ansible community and contribute your collections to share knowledge and enhance the ecosystem. Participate in discussions, forums, and contribution channels to receive feedback and improve the quality of your collections.
+
+- *Test and validate*: Test your collections thoroughly to ensure their functionality, reliability, and compatibility with your target environments.
+
+- *How to start*:
+
+Ansible Content Collections, or collections, represent the new standard of distributing, maintaining, and consuming automation. Combining multiple types of Ansible content (playbooks, roles, modules, and plugins) improves flexibility and scalability.
+
+In addition to downloading collections through the browser, the `ansible-galaxy` command line utility has been updated to manage collections, providing much of the same functionality as has always been present to manage, create and consume roles.
+
+For example, `ansible-galaxy collection init` can create a starting point for a new user-created collection.
+
+.Create a new collection
+[source,shell]
+----
+$ ansible-galaxy collection init my_namespace/my_collection
+----
+
+`ansible-galaxy collection install` can be used to install a collection on the system.
+
+.Install a collection
+[source,shell]
+----
+$ ansible-galaxy collection install newswangerd.collection_demo
+$ ansible-galaxy collection install -p ./collections newswangerd.collection_demo
+----
+
+[IMPORTANT]
+====
+The `ansible-galaxy` command was originally written for `ansible-playbook` users, for whom the **control node and the automation execution environment are the same systems**. The ansible-galaxy command installed files in the / usr/share/ansible/collections directory on the control node so the ansible-playbook command could use them.
+Red Hat Ansible Automation Platform 2 **separates automation execution environments from the control node**, so they run in containers. These container-based automation execution environments have limited access to the control node's file systems. When you run the playbook in the container, the `collections_paths` directive uses the `/usr/share/ansible/collections` directory inside the container, not on the control node. Therefore, **if you install your collections in the `~/.ansible/collections` or `/usr/share/ansible/collections` directories on the control node, the automation execution environment cannot use them.**
+However, automation execution environments have access to the directory that hosts their playbook. If you install your collections in a `collections/`` directory in the same directory as your playbook, then the automation execution environment can access them.
+====
+
+You can create a `requirements.yml` file to list all the collections you need to install to run playbooks in your Ansible project.
+By adding a `requirements.yml` file in your Ansible project, your team members can identify the required collections and use the `ansible-galaxy` command mentioned previously to install them manually. Also, the automation controller detects that file and automatically installs the collections it specifies before running your playbook.
+
+The following `requirements.yml` file lists several collections to install. You can target a specific version of an Ansible Content Collection or provide local or remote `.tar` files or Git repositories as the source of the collection.
+
+.Collections requirements.yml
+[source,yaml]
+----
+include::enablement/code/ansible-collections-recommended-practices/requirements.yml[]
+----
+
+You can process the file with the `ansible-galaxy collection install` command to install all the collections defined on the `requirements.yml` file.
+
+.Install collections from `requirements.yml`
+[source,shell]
+----
+$ ansible-galaxy collection install -r requirements.yml
+$ ansible-galaxy collection install -r requirements.yml -p ./collections
+----
+
+Now, we can verify the installed collections in the default Execution Environment; note that also shows the collections installed on the `./collections` directory from the current directory.
+
+.Verify the installed collections
+[source,shell]
+----
+$ ansible-navigator collections
+----
+
+With the required collections in place, we can now run the playbook that uses it.
+
+.my-collection-playbook.yml - reference a collection content by its fully qualified collection name (FQCN)
+[source,yaml]
+----
+include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-1.yml[]
+----
+
+.my-collection-playbook.yml - reference a role or any type of plugin distributed within the collection
+[source,yaml]
+----
+include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-2.yml[]
+----
+
+.my-collection-playbook.yml - reference to modules and plugins by their short-form names using the collection section.
+[source,yaml]
+----
+include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-3.yml[]
+----
+
+.Run the playbook that uses collections
+[source,shell]
+----
+$ ansible-navigator ansible-navigator run my-collection-playbook.yml -m stdout
+----
