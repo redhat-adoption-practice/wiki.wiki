@@ -20,7 +20,6 @@ Whenever you find yourself creating multiple similar tasks like:
   set_fact:
     mem_size: 16G
   when: ((ansible_memtotal_mb/1024)|int) > 14
-
 ----
 
 Use instead :
