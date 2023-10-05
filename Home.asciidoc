@@ -1,0 +1,1 @@
+= Welcome to the Red Hat Hybrid Cloud Ansible Adoption Practice wiki wiki!
