@@ -1,0 +1,22 @@
+= Risky file permissions
+
+Creating directories and files without explicitly setting file permissions too open or unpredictable. This applies to any module that generates files or folders.
+
+.Problematic code
+[source,yaml]
+----
+- name: Ensure custom fact directory is created
+  ansible.builtin.file:
+    path: "/etc/ansible/facts.d"
+    state: "directory"
+----
+
+.Correct code
+[source,yaml]
+----
+- name: Ensure custom fact directory is created
+  ansible.builtin.file:
+    path: "/etc/ansible/facts.d"
+    mode: '0644'
+    state: "directory"
+----
