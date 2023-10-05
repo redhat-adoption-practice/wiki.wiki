@@ -1,6 +1,6 @@
 = Execution Environments with Just Enough
 
-image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/simplify.png["simplify",100,100,float="right",role="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/simplify.png["simplify",300,300,float="right",role="center"]
 
 Place only the necessary components and dependencies on Execution Environments to optimize the size, performance, and security.
 
@@ -49,7 +49,7 @@ The following example shows how to run a playbook using the **Compatibility Auto
 
 Create working directory
 
-.Create working directory
+.Create a working directory
 [source,shell]
 ----
 $ mkdir -p ~/ee-compatible
@@ -83,7 +83,7 @@ The following use case shows how to find an automation execution environment tha
 
 Create working directory
 
-.Create working directory
+.Create a working directory
 [source,shell]
 ----
 $ mkdir -p ~/ee-custom
@@ -135,7 +135,7 @@ Type `:q` and press `Enter` to exit the `ansible-navigator` command.
 
 IMPORTANT: The `ee-minimal-rhel8` Execution Environment **does not help run the `acl-playbook.yaml` playbook**.
 
-Let's do the same analysis with the Supported/`ee-supported-rhel8` Execution Environment.
+Let's analyze the same with the Supported/`ee-supported-rhel8` Execution Environment.
 
 Use the `ansible-navigator` command to pull down and inspect the **Supported Automation Execution Environment**.
 
@@ -274,7 +274,7 @@ Ansible collections provide a structured and modular approach to packaging and d
 
 - *Create custom collections*: Create your own Ansible collections to encapsulate and share reusable automation content within your organization. Follow Ansible's best practices and guidelines for creating collections, including naming conventions and structure.
 
-- *Version and distribute collections*: Apply versioning to your collections to ensure compatibility and track changes over time. Please make sure to document your custom collections' purpose, usage, and dependencies to facilitate their adoption and understanding.
+- *Version and distribute collections*: Apply versioning to your collections to ensure compatibility and track changes over time. Please document your custom collections' purpose, usage, and dependencies to facilitate their adoption and understanding.
 
 - *Collaborate and contribute*: Engage with the Ansible community and contribute your collections to share knowledge and enhance the ecosystem. Participate in discussions, forums, and contribution channels to receive feedback and improve the quality of your collections.
 
@@ -284,7 +284,7 @@ Ansible collections provide a structured and modular approach to packaging and d
 
 Ansible Content Collections, or collections, represent the new standard of distributing, maintaining, and consuming automation. Combining multiple types of Ansible content (playbooks, roles, modules, and plugins) improves flexibility and scalability.
 
-In addition to downloading collections through the browser, the `ansible-galaxy` command line utility has been updated to manage collections, providing much of the same functionality as has always been present to manage, create and consume roles.
+In addition to downloading collections through the browser, the `ansible-galaxy` command line utility has been updated to manage collections, providing much of the same functionality as has always been present to manage, create, and consume roles.
 
 For example, `ansible-galaxy collection init` can create a starting point for a new user-created collection.
 
@@ -352,7 +352,7 @@ include::enablement/code/ansible-collections-recommended-practices/my-collection
 include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-2.yml[]
 ----
 
-.my-collection-playbook.yml - reference to modules and plugins by their short-form names using the collection section.
+.my-collection-playbook.yml - a reference to modules and plugins by their short-form names using the collection section.
 [source,yaml]
 ----
 include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-3.yml[]
