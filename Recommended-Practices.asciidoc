@@ -32,15 +32,16 @@ Generate a personal access token (PAT) with the automation controller.
 1. In the profile settings of your GitHub account, click `Settings.`
 2. Below the Personal settings, click `Developer Settings.`
 +
-image::gitops-github-dev-settings.png["GitHub - Developer Settings",200,80,align="left"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/gitops-github-dev-settings.png["GitHub - Developer Settings"]
+
 3. In the Developer settings, click `Personal access tokens.`
 4. From the Personal access tokens screen, select `Tokens (Classic)` (For this example), then click the `Generate new token` button.
 5. When prompted, enter your GitHub account password to continue.
 6. In the `Note` field, enter a brief description of what this PAT will be used for.
 7. In the `Expiration` drop-down, select `No expiration`; for this example, this is not recommended for production environments.
-8. the automation controller webhook only needs repo scope access in the' Scope' fields, except for invites. For information about other scopes, click the link above the table to access the docs.
+8. Except for invites, the automation controller webhook only needs repo scope access in the' Scope' fields. For information about other scopes, click the link above the table to access the docs.
 +
-image::gitops-github-pat.png["GitHub - PAT",500,500,align="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/gitops-github-pat.png["GitHub - PAT",500,500,align="center"]
 9. Click the Generate Token button at the bottom of the page.
 
 Once our PAT is in place, the next step is to create a Git repository triggered by our GitHub webhooks when changes are made.
@@ -57,7 +58,7 @@ include::enablement/code/gitops-recommended-practices/container-playbook.yml[]
 
 The `group_vars/all.yml` is where we will modify the container that will trigger changes in the repository.
 
-For this example, the `group_vars/all.yml` file looks like this
+For this example, the `group_vars/all.yml` file looks like this.
 
 .group_vars/all.yml vars file
 [source,yaml]
@@ -75,7 +76,7 @@ include::enablement/code/gitops-recommended-practices/requirements.yml[]
 
 === Creating Ansible Automation Platform Resources
 
-Within the Automation controller dashboard, we first need to create the **credential resources** to ensure that the new project, workflow, and job template can easily attach the `Demo PAT` credential previously created.
+Within the Automation controller dashboard, we must first create the **credential resources** to ensure that the new project, workflow, and job template can easily attach the previously created `Demo PAT` credential.
 
 Within the Automation controller dashboard:
 
@@ -144,14 +145,14 @@ With the Ansible Automation Platform workflow template created and the GitHub re
 . Select the **Settings** tab at your GitHub repository's homepage.
 . Within the **Settings** tab, select **Webhooks**.
 +
-image::gitops-github-webhook-1.png["GitHub - Webhook",500,500,align="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/gitops-github-webhook-1.png["GitHub - Webhook",500,500,align="center"]
 . Within the **Webhooks** section, select the **Add webhook** button.
 . Enter the **Payload URL** (Webhook URL of the workflow that you copied previously).
 . Change the **Content type** drop-down to **application/json**.
 . Enter the **Secret** (Webhook key of the workflow you copied previously).
 . Leave the defaults to push events, and click the button **Add webhook**.
 +
-image::gitops-github-webhook-2.png["GitHub - Webhook",500,500,align="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/gitops-github-webhook-2.png["GitHub - Webhook",500,500,align="center"]
 
 [WARNING]
 ====
@@ -271,7 +272,7 @@ And the inherited benefits:
 
 == Use Dynamic Inventory Sources
 
-image::dynamic.png["dynamic",100,100,float="right",role="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/dynamic.png["dynamic",100,100,float="right",role="center"]
 
 Using dynamic inventory sources allows Ansible to dynamically fetch inventory information from external sources, such as cloud providers, configuration management databases, or custom scripts.
 
@@ -459,7 +460,7 @@ The following is a list of possible hosts:
 
 == Use the Ansible Linter
 
-image::linter.png["linter",100,100,float="right",role="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/linter.png["linter",100,100,float="right",role="center"]
 
 Using an Ansible linter helps ensure the quality, consistency, and adherence to best practices in Ansible playbooks. A linter is a tool that analyzes the playbook code and provides feedback on potential issues, style violations, and optimizations.
 
@@ -562,7 +563,7 @@ No output means no error on the playbook analyzed.
 
 == Use the Ansible Builder
 
-image::builder.png["builder",100,100,float="left",role="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/builder.png["builder",100,100,float="left",role="center"]
 
 Using Ansible Builder facilitates the creation and management of Ansible execution environments. Ansible Builder is a command-line tool that allows you to package Ansible content, including playbooks, roles, and collections, along with their dependencies, into containerized execution environments.
 
@@ -730,7 +731,7 @@ That is it; now we have a minimal execution environment image to support the pla
 
 == Place on Execution Environments Only the Needful
 
-image::simplify.png["simplify",100,100,float="right",role="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/simplify.png["simplify",100,100,float="right",role="center"]
 
 Place only the necessary components and dependencies on Execution Environments to optimize the size, performance, and security.
 
@@ -1008,7 +1009,7 @@ The **Supported Execution Environment** contains the `ansible.posix` Ansible Con
 
 == Use Case, Creating and Sharing Ansible collections
 
-image::share.png["share",100,100,float="left",role="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/share.png["share",100,100,float="left",role="center"]
 
 Ansible collections provide a structured and modular approach to packaging and distributing Ansible content.
 
@@ -1109,7 +1110,7 @@ $ ansible-navigator ansible-navigator run my-collection-playbook.yml -m stdout
 ////
 == Use Ansible Autoscaling
 
-image::scaling.png["scaling",200,200,float="left",role="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/scaling.png["scaling",200,200,float="left",role="center"]
 
 Ansible Autoscaling enables the automatic provisioning and de-provisioning of resources to ensure optimal utilization and efficient scaling.
 
