@@ -337,7 +337,9 @@ $ ansible-galaxy collection install -p ./collections newswangerd.collection_demo
 [IMPORTANT]
 ====
 The `ansible-galaxy` command was originally written for `ansible-playbook` users, for whom the **control node and the automation execution environment are the same systems**. The ansible-galaxy command installed files in the / usr/share/ansible/collections directory on the control node so the ansible-playbook command could use them.
+
 Red Hat Ansible Automation Platform 2 **separates automation execution environments from the control node**, so they run in containers. These container-based automation execution environments have limited access to the control node's file systems. When you run the playbook in the container, the `collections_paths` directive uses the `/usr/share/ansible/collections` directory inside the container, not on the control node. Therefore, **if you install your collections in the `~/.ansible/collections` or `/usr/share/ansible/collections` directories on the control node, the automation execution environment cannot use them.**
+
 However, automation execution environments have access to the directory that hosts their playbook. If you install your collections in a `collections/`` directory in the same directory as your playbook, then the automation execution environment can access them.
 ====
 
