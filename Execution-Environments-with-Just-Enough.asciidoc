@@ -61,7 +61,26 @@ Create a playbook named `compatible-playbook.yml` with the next content:
 .compatible-playbook.yml
 [source,yaml]
 ----
-include::enablement/code/execution-environment-recommended-practices/compatible-playbook.yml[]
+---
+# compatible-playbook.yml
+- name: Update Web Servers
+  hosts: web
+  become: true
+
+  tasks:
+  - name: Ensure Apache is At the Latest Version
+    ansible.builtin.yum:
+      name: httpd
+      state: latest
+  - name: Ensure the Apache Service is Started and Enabled
+    ansible.builtin.systemd:
+      name: httpd
+      state: started
+      enabled: true
+  - name: Create a Basic index.html File
+    ansible.builtin.copy:
+      content: 'This is web node name: {{ inventory_hostname }} and IP Address: {{ ansible_host }}'
+      dest: /var/www/html/index.html
 ----
 
 [NOTE]
@@ -95,7 +114,19 @@ Create a playbook named `acl-playbook.yml` with the next content:
 .acl-playbook.yml
 [source,yaml]
 ----
-include::enablement/code/execution-environment-recommended-practices/acl-playbook.yml[]
+---
+# acl-playbook.yml
+- name: Retrieving ACLs Using the ansible.posix Collection
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Obtain the ACLs for /var/www/html Directory
+      ansible.posix.acl:
+        path: /var/www/html
+      register: acl_info
+    - name: Print the ACLs Obtained for /var/www/html Directory
+      ansible.builtin.debug:
+        var: acl_info.acl"
 ----
 
 Identify the modules that the playbook uses.
@@ -318,7 +349,21 @@ The following `requirements.yml` file lists several collections to install. You 
 .Collections requirements.yml
 [source,yaml]
 ----
-include::enablement/code/ansible-collections-recommended-practices/requirements.yml[]
+---
+collections:
+  - name: community.crypto
+  - name: ansible.netcommon
+
+  - name: ansible.posix
+    version: 1.2.0
+  - name: cisco.intersight
+    version: 1.0.27
+
+  - name: git@github.com:ansible-collections/community.mysql.git
+
+  - name: /tmp/community-dns-1.2.0.tar.gz
+
+  - name: http://www.example.com/redhat-insights-1.0.5.tar.gz
 ----
 
 You can process the file with the `ansible-galaxy collection install` command to install all the collections defined on the `requirements.yml` file.
@@ -343,19 +388,54 @@ With the required collections in place, we can now run the playbook that uses it
 .my-collection-playbook.yml - reference a collection content by its fully qualified collection name (FQCN)
 [source,yaml]
 ----
-include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-1.yml[]
+---
+# file: my-collection-playbook.yml
+- name: Test of my_namespace.my_collection
+  hosts: all
+  tasks:
+    - my_namespace.my_collection.mymodule:
+        option1: value
 ----
 
 .my-collection-playbook.yml - reference a role or any type of plugin distributed within the collection
 [source,yaml]
 ----
-include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-2.yml[]
+---
+# file: my-collection-playbook.yml
+- name: Test of my_namespace.my_collection
+  hosts: all
+  tasks:
+    - import_role:
+        name: my_namespace.my_collection.role1
+
+    - my_namespace.mycollection.mymodule:
+        option1: value
+
+    - debug:
+        msg: '{{ lookup("my_namespace.my_collection.lookup1", "param1")| my_namespace.my_collection.filter1 }}'
+
 ----
 
 .my-collection-playbook.yml - a reference to modules and plugins by their short-form names using the collection section.
 [source,yaml]
 ----
-include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-3.yml[]
+---
+# file: my-collection-playbook.yml
+- name: Test of my_namespace.my_collection
+  hosts: all
+  collections:
+    - my_namespace.my_collection
+
+  tasks:
+    - import_role:
+        name: role1
+
+    - mymodule:
+        option1: value
+
+    - debug:
+        msg: '{{ lookup("my_namespace.my_collection.lookup1", "param1")| my_namespace.my_collection.filter1 }}'
+
 ----
 
 .Run the playbook that uses collections
