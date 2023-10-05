@@ -1,6 +1,6 @@
 = Use the Ansible Linter
 
-image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/linter.png["linter",100,100,float="right",role="center"]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/linter.png["linter",300,300,float="right",role="center"]
 
 Using an Ansible linter helps ensure the quality, consistency, and adherence to best practices in Ansible playbooks. A linter is a tool that analyzes the playbook code and provides feedback on potential issues, style violations, and optimizations.
 
@@ -36,8 +36,8 @@ Take this simple playbook, located on the path `~/ansible-playbooks` that create
   tasks:
     - name: Create Directories
       ansible.builtin.file:
-      path: "{{ item }}"   # this is wrong, bad identation
-      state: directory     # this is wrong, bad identation
+      path: "{{ item }}"   # this is wrong, bad indentation
+      state: directory     # this is wrong, bad indentation
       with_items:
         - '~/Foo'
         - '~/Bar
@@ -53,7 +53,7 @@ $ cd ~/ansible-playbook
 $ ansible-lint
 ERROR! conflicting action statements: ansible.builtin.file, path
 
-The error appears to be in '/home/user/ansible-playbooks/create-directories.yaml': line 5, column 7, but may be elsewhere in the file depending on the exact syntax problem.
+The error appears in '/home/user/ansible-playbooks/create-directories.yaml': line 5, column 7, but maybe elsewhere in the file, depending on the exact syntax problem.
 
 The offending line appears to be:
 
@@ -61,10 +61,10 @@ The offending line appears to be:
     - name: Create directories
       ^ here
 
-Finished with 1 failure(s), 0 warning(s) on 1 file.
+Finished with 1 failure(s) and 0 warning(s) on 1 file.
 ----
 
-The linter identified an error beginning with the very first line of the first task telling you where to start looking. As the error is already identified with comments, you can fix the indentation errors.
+The linter identified an error beginning with the very first line of the first task, telling you where to start looking. As the error is already identified with comments, you can fix the indentation errors.
 
 .create-directories.yml playbook (Fixed)
 [source,yaml]
@@ -86,20 +86,20 @@ The linter identified an error beginning with the very first line of the first t
 
 To confirm our fix, run the `ansible-lint` command again:
 
-.ansible-lint second run
+.ansible-lint the second run
 [source,shell]
 ----
 $ cd ~/ansible-playbooks
 $ ansible-lint
-WARNING  Listing 2 violation(s) that are fatal
+WARNING: Listing 2 violation(s) that are fatal
 risky-file-permissions: File permissions unset or incorrect
 create-directories.yml:4 Task/Handler: Create directories
 
-yaml: no new line character at the end of file (new-line-at-end-of-file)
+yaml: no newline character at the end of file (new-line-at-end-of-file)
 create-directories.yml:12
 ----
 
-There's no error but a fatal warning from two separate rules this time. The `risky-file-permissions` module warns that the file permissions aren't specified in a task that creates folders.
+This time, there's no error but a fatal warning from two separate rules. The `risky-file-permissions` module warns that the file permissions aren't specified in a task that creates folders.
 
 The `yaml` rule warns that there's no newline character at the end of the file.
 
