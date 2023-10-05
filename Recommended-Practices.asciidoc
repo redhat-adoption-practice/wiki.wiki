@@ -22,7 +22,6 @@ Also, we need to define what a `Git webhooks` is, `Git webhooks` are defined as 
 For example, when a repository is updated, this could trigger an event that could trigger CI builds, deploy an environment, or in our case, modify the configuration of our infrastructure.
 A webhook can execute specified commands between apps over the web. The automation controller provides webhook integration with GitHub and GitLab, but for this example, we will be integrating with GitHub.
 
-
 === Create a GitHub Personal Access Token (PAT)
 
 The GitHub personal access token (PAT) is one of the credentials to associate the Ansible workflow with your Git repository.
@@ -39,7 +38,7 @@ image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/gitops-
 5. When prompted, enter your GitHub account password to continue.
 6. In the `Note` field, enter a brief description of what this PAT will be used for.
 7. In the `Expiration` drop-down, select `No expiration`; for this example, this is not recommended for production environments.
-8. Except for invites, the automation controller webhook only needs repo scope access in the' Scope' fields. For information about other scopes, click the link above the table to access the docs.
+8. Except for invites, The automation controller webhook only needs repo scope access in the' Scope' fields. For information about other scopes, click the link above the table to access the docs.
 +
 image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/gitops-github-pat.png["GitHub - PAT",500,500,align="center"]
 9. Click the Generate Token button at the bottom of the page.
@@ -78,7 +77,10 @@ For this example, the `group_vars/all.yml` file looks like this.
 .group_vars/all.yml vars file
 [source,yaml]
 ----
-include::enablement/code/gitops-recommended-practices/group-vars.yml[]
+color: "BLUE"
+tree: "trunk"
+host_port: 8080
+container_port: 8080
 ----
 
 Also, for this example, we have the `requirements.yml` file that ensures we have the `containers.podman` collection available to use within the execution environment to run the playbook.
@@ -86,7 +88,9 @@ Also, for this example, we have the `requirements.yml` file that ensures we have
 .requirements.yml file
 [source,yaml]
 ----
-include::enablement/code/gitops-recommended-practices/requirements.yml[]
+---
+collections:
+- name: containers.podman
 ----
 
 === Creating Ansible Automation Platform Resources
@@ -125,10 +129,12 @@ I will create an inventory file to add details of my AWS instance.
 .AWS dynamic inventory using the ARN of the IAM role
 [source,yaml]
 ----
-include::enablement/code/gitops-recommended-practices/inventory.yml[]
+---
+ansible_host:
+ansible_user: ec2-user
 ----
 
-With the credentials and inventory resources set, we will create a `Demo project.` **this project aims to create a workflow containing a job template that automatically runs every time an update to the `App Demo` repository takes place**.
+With the credentials and inventory resources set, we will create a `Demo project.` **This project aims to create a workflow containing a job template that automatically runs every time an update to the `App Demo` repository occurs**.
 This strategy ensures that as we change the `App Demo` settings within the Git repository, the `site.yml` playbook runs to make the appropriate changes.
 
 Within the automation controller dashboard:
@@ -171,7 +177,7 @@ image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/gitops-
 
 [WARNING]
 ====
-By default, GitHub verifies SSL certificates when delivering payloads. If your automation controller SSL certificates are not signed, ensure to disableSSL verification.
+By default, GitHub verifies SSL certificates when delivering payloads. If your automation controller SSL certificates are not signed, please disableSSL verification.
 ====
 
 === Creating the Demo Job Template
@@ -195,7 +201,7 @@ To create the job template within your automation controller dashboard:
 
 === Updating the Demo Workflow
 
-Previously, the **Demo workflow** was created. This workflow aims to ensure that the **Demo Project** is always in sync and that the **Demo Job** runs the `container-playbook.yml` whenever changes are made to the **Demo repository**.
+Previously, the **Demo workflow** was created. This workflow ensures that the **Demo Project** is always in sync and that the **Demo Job** runs the `container-playbook.yml` whenever changes are made to the **Demo repository**.
 
 . Under **Resources → Templates**, select your **template**. e.g., `Demo Workflow.`
 . Within the **Details section**, select the **Visualizer tab** and click the green **Start**.
@@ -219,12 +225,12 @@ CONTAINER ID  IMAGE  COMMAND     CREATED   STATUS    PORTS      NAMES
 
 [NOTE]
 ====
-The first time you run podman ps, you should have no containers running as you haven't run the `Demo workflow.`
+The first time you run `podman ps`, you should have no containers running as you haven't run the `Demo workflow.`
 ====
 
 Head over to the **Demo GitHub** repository and modify the **demo/group_vars/all.yml** file where you change the variable from `color: "BLUE"` to `color: "YELLOW"` and git push the changes.
 
-Head over to your automation controller dashboard to see the **Demo workflow** running. Once complete, within your `appserver,` verify that the container has the changes made:
+You can head to your automation controller dashboard to see the **Demo workflow** running. Once complete, within your `appserver,` verify that the container has the changes made:
 
 .Verify `APP_COLOR=YELLOW` environment variable is set on the `colors` container
 [source,shell]
@@ -308,18 +314,39 @@ An inventory file can be written in `YAML,` `JSON,` or `Windows INI` format and 
 .inventory.yml - Static YAML inventory
 [source,yaml]
 ----
-include::enablement/code/dynamic-inventories-recommended-practices/static-inventory.yml[]
+---
+# inventory.yml
+all:
+  children:
+    servers:
+      hosts:
+        webserver01:
+        webserver02:
+        db01:
+      vars:
+        description: Wordpress
+    webservers:
+      hosts:
+        webserver01:
+        webserver02:
+      vars:
+        description: Webservers Group
+    dbservers:
+      hosts:
+        db01
+      vars:
+        description: Database Group
 ----
 
 Having a static inventory may not be practical for the following reasons:
 
 . Your host inventory is extensive. You have better things to do than edit YAML files.
 . Your inventory is in a format incompatible with Ansible `YAML.` It may be in a database or plain-text file.
-. The servers that are part of your inventory are dynamic. You create machines on your private cloud as needed, and their IP addresses change frequently. Do you want to maintain that by hand?
+. The servers that are part of your inventory are dynamic. You create machines on your private cloud as needed, and their IP addresses change frequently. Do you prefer to maintain that by hand?
 
 By default, Ansible can pull inventory information from dynamic sources, including cloud sources, using the supplied **inventory plugins**. The inventory plugins allow users to point at data sources to compile the inventory of hosts that Ansible uses to target tasks.
 
-To use an inventory plugin, you must provide an inventory source. You can quickly see if there is an inventory plugin that can generate an inventory from the source that you want using the command `ansible-doc -t inventory -l`
+To use an inventory plugin, you must provide an inventory source. You can quickly see if there is an inventory plugin that can generate an inventory from the source that you want using the command `ansible-doc -t inventory -l.`
 
 .Inventory sources
 [source,shell]
@@ -359,7 +386,71 @@ vultr               Vultr inventory source
 yaml                Uses a specific YAML file as an inventory source
 ----
 
-include::gitops-inventory.adoc[leveloffset=+1]
+= GitOps for Managing Ansible Inventories
+
+image::multistage-environment.png[]
+
+Working with multistage environments and maintaining separate inventories and group_vars directories for each operating environment is recommended in Ansible. This methodology promotes a clean and organized structure for your infrastructure management, providing several advantages:
+
+. *Isolation and Security*: By keeping inventories and group_vars directories separate for each environment, you create isolation between them, minimizing the risk of unintended changes or mistakes affecting other environments and enhancing the security and stability of your infrastructure.
+
+. *Clear Separation of Concerns*: Each environment typically has unique requirements and configurations. Separating inventories and group_vars allows you to clearly define and manage the specific settings for each environment, reducing complexity and making maintenance easier.
+
+. *Enhanced Scalability*: Maintaining separate inventories becomes more scalable as your infrastructure grows. You can easily add or modify new environments without affecting the entire infrastructure setup.
+
+. *Specific Environment Testing*: Separating environments facilitates targeted testing. You can apply changes to a particular environment and test them thoroughly before promoting them to other environments, reducing the chances of breaking the entire infrastructure.
+
+. *Granular Access Control*: Different teams or stakeholders might only require access to specific environments. Separating inventories and group_vars allows you to grant access to individual environments based on roles and responsibilities.
+
+Create separate directories for each environment within your Ansible project to implement this approach. Each directory should contain its inventory file and group_vars directory with environment-specific variables and configurations.
+
+.Example Ansible Project Git Repo
+[source,shell]
+----
+my_ansible_project/
+├── environments/
+│   ├── production/
+│   │   ├── inventory
+│   │   └── group_vars/
+│   │       └── all.yml
+|   |       └── sdc.yml
+|   |       └── bdc.yml
+|   |       └── app.yml
+|   |       └── db.yml
+|   |       └── web.yml
+│   ├── staging/
+│   │   ├── inventory
+│   │   └── group_vars/
+│   │       └── all.yml
+|   |       └── sdc.yml
+|   |       └── bdc.yml
+|   |       └── app.yml
+|   |       └── db.yml
+|   |       └── web.yml
+│   └── development/
+│       ├── inventory
+│       └── group_vars/
+│           └── all.yml
+│           └── sdc.yml
+│           └── bdc.yml
+|           └── app.yml
+|           └── db.yml
+|           └── web.yml
+├── roles/
+├── playbooks/
+│   ├── site.yml
+│   ├── bdc.yml
+│   └── sdc.yml
+├── ansible.cfg
+├── requirements.yml
+└── ...
+----
+
+Following this method allows easy and understandable integration with GitHub https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment[Environments]
+
+image::github-environments.png[]
+
+NOTE: Regarding the usage of UUIDs, leveraging UUIDs as unique identifiers for hosts in Ansible is a recommended practice helping to prevent conflicts or duplication of records and ensuring that each host is uniquely identifiable, even if hostnames or other attributes change. When pulling hosts into Ansible, using UUIDs will strengthen the integrity of your inventory and improve overall system stability.
 
 === Use case: AWS Dynamic Inventory
 
