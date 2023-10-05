@@ -21,3 +21,1110 @@ GitOps is a methodology that **uses Git as a single source of truth** for managi
 Also, we need to define what a `Git webhooks` is, `Git webhooks` are defined as a method to deliver notifications to an external web server whenever certain actions occur on a repository.
 For example, when a repository is updated, this could trigger an event that could trigger CI builds, deploy an environment, or in our case, modify the configuration of our infrastructure.
 A webhook can execute specified commands between apps over the web. The automation controller provides webhook integration with GitHub and GitLab, but for this example, we will be integrating with GitHub.
+
+
+=== Create a GitHub Personal Access Token (PAT)
+
+The GitHub personal access token (PAT) is one of the credentials to associate the Ansible workflow with your Git repository.
+
+Generate a personal access token (PAT) with the automation controller.
+
+1. In the profile settings of your GitHub account, click `Settings.`
+2. Below the Personal settings, click `Developer Settings.`
++
+image::gitops-github-dev-settings.png["GitHub - Developer Settings",200,80,align="left"]
+3. In the Developer settings, click `Personal access tokens.`
+4. From the Personal access tokens screen, select `Tokens (Classic)` (For this example), then click the `Generate new token` button.
+5. When prompted, enter your GitHub account password to continue.
+6. In the `Note` field, enter a brief description of what this PAT will be used for.
+7. In the `Expiration` drop-down, select `No expiration`; for this example, this is not recommended for production environments.
+8. the automation controller webhook only needs repo scope access in the' Scope' fields, except for invites. For information about other scopes, click the link above the table to access the docs.
++
+image::gitops-github-pat.png["GitHub - PAT",500,500,align="center"]
+9. Click the Generate Token button at the bottom of the page.
+
+Once our PAT is in place, the next step is to create a Git repository triggered by our GitHub webhooks when changes are made.
+
+=== Review the Demo Repository
+
+Let's use the following playbook as an example:
+
+.container-playbook.yml playbook
+[source,yaml]
+----
+include::enablement/code/gitops-recommended-practices/container-playbook.yml[]
+----
+
+The `group_vars/all.yml` is where we will modify the container that will trigger changes in the repository.
+
+For this example, the `group_vars/all.yml` file looks like this
+
+.group_vars/all.yml vars file
+[source,yaml]
+----
+include::enablement/code/gitops-recommended-practices/group-vars.yml[]
+----
+
+Also, for this example, we have the `requirements.yml` file that ensures we have the `containers.podman` collection available to use within the execution environment to run the playbook.
+
+.requirements.yml file
+[source,yaml]
+----
+include::enablement/code/gitops-recommended-practices/requirements.yml[]
+----
+
+=== Creating Ansible Automation Platform Resources
+
+Within the Automation controller dashboard, we first need to create the **credential resources** to ensure that the new project, workflow, and job template can easily attach the `Demo PAT` credential previously created.
+
+Within the Automation controller dashboard:
+
+. Under **Resources → Credentials**, click the blue **Add** button.
+  .. Provide a **Name**, e.g. `Demo PAT`.
+  .. Select **GitHub Personal Access Token** as the **Credential Type**.
+  .. Within **Type Details**, add the secret using the previously generated token from GitHub.
+. Click **Save**.
+
+Once the **Demo PAT** credential is in place, we must create an additional credential to access the host running the nginx webserver. In this example, this is an AWS instance.
+
+To access this host, I will create a new credential that stores the AWS credentials.
+
+. Under **Resources → Credentials**, click the blue **Add** button.
+  .. Provide a **Name**, e.g. `AWS Credentials`.
+  .. Select **Machine** as the **Credential Type**.
+  .. Within **Type Details**, add the **SSH Private Key** in the text area.
+. Click **Save**.
+
+Once both credentials are in place, We need to create an inventory that stores the details of the AWS instance.
+
+I will create an inventory file to add details of my AWS instance.
+
+. Under **Resources → Inventories**, click the blue **Add → Add inventory** button.
+  .. Provide a **Name**, e.g. `Demo Inventory`.
+. Click **Save**.
+. Under **Resources → Inventories**, click **Demo Inventory**.
+. Click the tab labeled **Hosts** and the **Add** button.
+  .. Provide a **Name**, e.g. `Demo Host.`
+
+.AWS dynamic inventory using the ARN of the IAM role
+[source,yaml]
+----
+include::enablement/code/gitops-recommended-practices/inventory.yml[]
+----
+
+With the credentials and inventory resources set, we will create a `Demo project.` **this project aims to create a workflow containing a job template that automatically runs every time an update to the `App Demo` repository takes place**.
+This strategy ensures that as we change the `App Demo` settings within the Git repository, the `site.yml` playbook runs to make the appropriate changes.
+
+Within the automation controller dashboard:
+
+. Under **Resources → Projects**, click the blue **Add** button.
+. Provide a **Project Name**, e.g., `Demo Project.`
+. Select **Default** as the Organization.
+. Select **Default execution environment** as the **Execution Environment**.
+. Select **Git** as the **Source Control Credential Type**.
+. Within **Type Details**, add the **Source Control URL (the GitHub repository)**.
+. Within **Options**, select **Clean, Delete, Update Revision on Launch**.
+. Click Save.
+
+Next, create a workflow template.
+
+. Under **Resources → Templates**, click the blue **Add → Add workflow template**.
+. Provide a **Workflow Name**, e.g., `Demo Workflow.`
+. Within **Options**, checkmark **Enable Webhook**.
+  .. Within **Webhook details**, select **GitHub** as the **Webhook Service**.
+  .. Within **Webhook details**, select your **GitHub PAT** token previously created as the **Webhook Credential**, e.g. `Demo PAT`.
+. Click **Save**.
+. Within the **Please click the Start button to begin** window, click the **Save** at the top right corner.
+. Copy the **Webhook URL** and the **Webhook Key** as they will be used later.
+
+=== Enabling GitHub Webhooks for the Demo Repository
+
+With the Ansible Automation Platform workflow template created and the GitHub repository with the required files in place, the next step is to enable webhooks for our repository, e.g., `demo_wh.`
+
+. Select the **Settings** tab at your GitHub repository's homepage.
+. Within the **Settings** tab, select **Webhooks**.
++
+image::gitops-github-webhook-1.png["GitHub - Webhook",500,500,align="center"]
+. Within the **Webhooks** section, select the **Add webhook** button.
+. Enter the **Payload URL** (Webhook URL of the workflow that you copied previously).
+. Change the **Content type** drop-down to **application/json**.
+. Enter the **Secret** (Webhook key of the workflow you copied previously).
+. Leave the defaults to push events, and click the button **Add webhook**.
++
+image::gitops-github-webhook-2.png["GitHub - Webhook",500,500,align="center"]
+
+[WARNING]
+====
+By default, GitHub verifies SSL certificates when delivering payloads. If your automation controller SSL certificates are not signed, ensure to disableSSL verification.
+====
+
+=== Creating the Demo Job Template
+
+The `Demo job template` runs the `container-playbook.yml` file automatically every time an update to the Git repository occurs.
+
+To create the job template within your automation controller dashboard:
+
+. Under **Resources → Templates**, click the blue **Add → Add job template**.
+. Provide a **Template Name**, e.g., `Demo Job.`
+. Select **Run** as the **Job Type**.
+. Select **Demo Inventory** as the **Inventory**.
+. Select **Demo Project** as the **Project**.
+. Select **Default execution environment** as the **Execution Environment**.
+. Select **container-playbook.yml** as the **Playbook**.
+. Select **Credentials** and select **AWS Credentials**.
+. Within **Options**, select **Enable webhook**.
+. Select **GitHub** as the **Webhook Service**.
+. Select your **GitHub PAT token** previously created as the **Webhook Credential**, e.g., `Demo PAT.`
+. Click Save.
+
+=== Updating the Demo Workflow
+
+Previously, the **Demo workflow** was created. This workflow aims to ensure that the **Demo Project** is always in sync and that the **Demo Job** runs the `container-playbook.yml` whenever changes are made to the **Demo repository**.
+
+. Under **Resources → Templates**, select your **template**. e.g., `Demo Workflow.`
+. Within the **Details section**, select the **Visualizer tab** and click the green **Start**.
+. For **Node Type**, select **Project Sync** and select the appropriate project, e.g., `Demo Project,` and click **Save**.
+. Hover over the **Demo Project** and select the **plus "+" symbol**.
+. Within the **Add Node** window, select **On Success** when this node should be executed and click **Next**.
+. Select the **Demo Job** as the **Node Type** and click **Save**.
+. Once brought back to the **Visualizer**, select the **Save** button at the top right corner.
+
+=== Verify the GitOps Demo Setup
+
+To test if all works correctly, head to one of the `appserver` hosts running the container. Once there, run the command `podman ps`:
+
+.Verify initial podman images in the appserver host
+[source,shell]
+----
+$ ssh -i </path/to/aws-private-key.pem> ec2-user@<APPSERVER01 IP>
+$ sudo podman ps
+CONTAINER ID  IMAGE  COMMAND     CREATED   STATUS    PORTS      NAMES
+----
+
+[NOTE]
+====
+The first time you run podman ps, you should have no containers running as you haven't run the `Demo workflow.`
+====
+
+Head over to the **Demo GitHub** repository and modify the **demo/group_vars/all.yml** file where you change the variable from `color: "BLUE"` to `color: "YELLOW"` and git push the changes.
+
+Head over to your automation controller dashboard to see the **Demo workflow** running. Once complete, within your `appserver,` verify that the container has the changes made:
+
+.Verify `APP_COLOR=YELLOW` environment variable is set on the `colors` container
+[source,shell]
+----
+$ ssh -i </path/to/aws-private-key.pem> ec2-user@<APPSERVER01 IP>
+$ podman exec -it colors env
+
+PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+TERM=xterm
+container=podman
+PYTHON_VERSION=3.7.0
+PYTHON_PIP_VERSION=18.0
+LANG=C.UTF-8
+GPG_KEY=0D96DF4D4110E5C43FBFB17A2A347FA6AA65421D
+APP_COLOR=YELLOW
+tree=trunk
+HOME=/root
+----
+
+[NOTE]
+====
+Notice how the container is now running and has the color YELLOW.
+====
+
+Returning to the **Demo GitHub** repository and modify the **demo/group_vars/all.yml** again, changing the color from `YELLOW` to `GREEN` and git push your changes.
+
+The automation controller dashboard will run the **Demo workflow**, and once completed, let's re-run the same exec command from the `appserver host` and see that the color has now changed to `GREEN.`
+
+.Verify `APP_COLOR=GREEN` environment variable is set on the `colors` container
+[source,shell]
+----
+$ ssh -i </path/to/aws-private-key.pem> ec2-user@<APPSERVER01 IP>
+$ podman exec -it colors env
+
+PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+TERM=xterm
+container=podman
+PYTHON_VERSION=3.7.0
+PYTHON_PIP_VERSION=18.0
+LANG=C.UTF-8
+GPG_KEY=0D96DF4D4110E5C43FBFB17A2A347FA6AA65421D
+APP_COLOR=GREEN
+tree=trunk
+HOME=/root
+----
+
+This exercise aimed to show the power of Ansible and GitOps.
+
+While this example is a simplistic color value change of the application, imagine if we applied this for:
+
+- Patching the infrastructure or application because of a security threat.
+- Updating the application to a newer version.
+
+And the inherited benefits:
+
+- Standardize configurations of infrastructure and applications.
+- Inherit the benefits of version control of the configurations.
+- Easily track changes in the configuration settings, making fixing issues easier.
+- Have one source of truth for our infrastructure and applications.
+
+== Use Dynamic Inventory Sources
+
+image::dynamic.png["dynamic",100,100,float="right",role="center"]
+
+Using dynamic inventory sources allows Ansible to dynamically fetch inventory information from external sources, such as cloud providers, configuration management databases, or custom scripts.
+
+- *Integration with external systems*: Integrate Ansible with cloud platforms like AWS, Azure, or Google Cloud, Configuration Management Databases (CMDBs), and service discovery tools. These integrations automate discovering and managing hosts, always retrieving up-to-date inventory data, allowing them to scale easily by adding or removing hosts without manual intervention.
+
+- *Increased automation capabilities*: Dynamic inventory enables you to group hosts based on specific criteria, such as tags, attributes, or metadata, allowing for more granular control and more precise targeting of hosts.
+
+- *Enhance security and compliance*: Dynamic inventories help enforce security policies by automatically updating new hosts in your infrastructure.
+
+- *Maintain consistency and accuracy*: Dynamic inventory ensures your infrastructure is always up to date, reducing risks and human errors and ensuring consistency.
+
+- *How to start*:
+
+The inventory is one of its fundamental pieces for Ansible and is a list of machines and possible variables against which you can run your Ansible playbooks.
+
+An inventory file can be written in `YAML,` `JSON,` or `Windows INI` format and can describe groups of machines. For example, a `YAML` inventory looks like this:
+
+.inventory.yml - Static YAML inventory
+[source,yaml]
+----
+include::enablement/code/dynamic-inventories-recommended-practices/static-inventory.yml[]
+----
+
+Having a static inventory may not be practical for the following reasons:
+
+. Your host inventory is extensive. You have better things to do than edit YAML files.
+. Your inventory is in a format incompatible with Ansible `YAML.` It may be in a database or plain-text file.
+. The servers that are part of your inventory are dynamic. You create machines on your private cloud as needed, and their IP addresses change frequently. Do you want to maintain that by hand?
+
+By default, Ansible can pull inventory information from dynamic sources, including cloud sources, using the supplied **inventory plugins**. The inventory plugins allow users to point at data sources to compile the inventory of hosts that Ansible uses to target tasks.
+
+To use an inventory plugin, you must provide an inventory source. You can quickly see if there is an inventory plugin that can generate an inventory from the source that you want using the command `ansible-doc -t inventory -l`
+
+.Inventory sources
+[source,shell]
+----
+$ ansible-doc -t inventory -l
+advanced_host_list  Parses a 'host list' with ranges
+auto                Loads and executes an inventory plugin specified in a YAML config
+aws_ec2             EC2 inventory source
+aws_rds             rds instance source
+azure_rm            Azure Resource Manager inventory plugin
+cloudscale          cloudscale.ch inventory source
+constructed         Uses Jinja2 to construct vars and groups based on existing inventory
+docker_machine      Docker Machine inventory source
+docker_swarm        Ansible dynamic inventory plugin for Docker swarm nodes
+foreman             foreman inventory source
+gcp_compute         Google Cloud Compute Engine inventory source
+generator           Uses Jinja2 to construct hosts and groups from patterns
+gitlab_runners      Ansible dynamic inventory plugin for GitLab runners
+hcloud              Ansible dynamic inventory plugin for the Hetzner Cloud
+host_list           Parses a 'host list' string
+ini                 Uses an Ansible INI file as inventory source
+k8s                 Kubernetes (K8s) inventory source
+kubevirt            KubeVirt inventory source
+linode              Ansible dynamic inventory plugin for Linode
+netbox              NetBox inventory source
+nmap                Uses nmap to find hosts to target
+online              Online inventory source
+openshift           OpenShift inventory source
+openstack           OpenStack inventory source
+scaleway            Scaleway inventory source
+script              Executes an inventory script that returns JSON
+toml                Uses a specific TOML file as an inventory source
+tower               Ansible dynamic inventory plugin for Ansible Tower
+virtualbox          virtualbox inventory source
+vmware_vm_inventory VMware Guest inventory source
+vultr               Vultr inventory source
+yaml                Uses a specific YAML file as an inventory source
+----
+
+include::gitops-inventory.adoc[leveloffset=+1]
+
+=== Use case: AWS Dynamic Inventory
+
+If your Ansible controller is not in AWS, authentication is handled by specifying your access and secret key as ENV variables or inventory plugin arguments.
+
+We set `aws_access_key,` `aws_secret_key,` and `security_token` inside the inventory configuration file.
+
+.AWS dynamic inventory using AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SECURITY_TOKEN
+[source,yaml]
+----
+include::enablement/code/dynamic-inventories-recommended-practices/aws-inventory-1.yml[]
+----
+
+A second option is to use `AWS profiles.`
+The `profile` argument is mutually exclusive with the `aws_access_key,` `aws_secret_key` and `security_token` options. When no credentials are explicitly provided, the AWS SDK (`boto3`) that Ansible uses will fall back to its configuration files (typically `~/.aws/credentials`).
+
+.AWS dynamic inventory using profile
+[source,yaml]
+----
+include::enablement/code/dynamic-inventories-recommended-practices/aws-inventory-2.yml[]
+----
+
+The credential may be omitted if your Ansible controller runs on an EC2 instance with an assigned IAM Role. See the documentation for the controller https://docs.ansible.com/ansible-tower/latest/html/userguide/inventories.html#ug-source-ec2[for more details].
+
+You can also use the ARN of the IAM role to assume to perform the inventory lookup. This can be useful for connecting across different accounts or limiting user access. To do so, you should specify the `iam_role_arn.` You should still provide AWS credentials with enough privilege to perform the `AssumeRole` action.
+
+.AWS dynamic inventory using the ARN of the IAM role
+[source,yaml]
+----
+include::enablement/code/dynamic-inventories-recommended-practices/aws-inventory-3.yml[]
+----
+
+==== Minimal Example
+
+Fetch all hosts in `us-east-1`; the hostname is the public DNS if it exists, otherwise the private IP address.
+
+.AWS dynamic inventory example
+[source,yaml]
+----
+include::enablement/code/dynamic-inventories-recommended-practices/aws-example.yml[]
+----
+
+After providing any required options, you can view the populated inventory with the command `ansible-inventory -i aws-example.yml --graph`:
+
+.AWS dynamic inventory graph
+[source]
+----
+@all:
+  |--@aws_ec2:
+  |  |--ip-10-210-0-189.ec2.internal
+  |  |--ip-10-210-0-195.ec2.internal
+  |--@ungrouped:
+----
+
+==== GitOps with Dynamic Inventories
+
+With a dynamic inventory, you can implement a GitOps approach, with a similar approach mentioned in the previous section <<gitops_with_ansible>>.
+
+You must add your `inventory.yml` file to the git repository, which allows version control, auditability, and collaboration on changes made over the dynamic inventory file.
+The second part configures the `Webhook,` but for this example, it is already set up; we can also trigger the `Demo Workflow` every time the `inventory.yml` file gets a change committed over the Git repository.
+
+=== Use Case: Generator Plugin to Manage Dynamic Inventories
+
+The `generator` inventory plugin is a Jinja2-based inventory plugin that allows you to generate hosts and groups from patterns. This can be useful for creating complex inventory structures dynamically or for generating inventory for constantly changing environments.
+
+The `generator` inventory plugin inputs a **YAML configuration** file. The configuration file defines the **hosts and groups you want to generate** and the variables you want to use in the Jinja2 templates.
+
+Here is an example of a generator inventory configuration file:
+
+.container-playbook.yml playbook
+[source,yaml]
+----
+include::enablement/code/dynamic-inventories-recommended-practices/inventory.config[]
+----
+
+[IMPORTANT]
+====
+Remember to enable this inventory plugin in ansible.cfg before using
+====
+
+The code defines three layers: `group,` `application,` and `environment.` Each layer has a list of possible values. For example, the `group` layer has three possible values: `storage,` `infrastructure,` and `network.`
+
+The `hosts` section of the code defines the hosts that will be generated. The name of each host is generated using a Jinja2 template that takes the values of the group, `application,` and `environment` variables as input. For example, a host with the name `storage-app1-dev` would be generated if the group variable was set to `storage,` the `application` variable was set to `app1`, and the `environment` variable was set to `dev.`
+
+The `parents` section of the code defines the parent groups for each host. In this example, each `host` is a member of the `group,` `application,` and `environment` groups.
+
+The `layers` section of the code defines the possible values for the `group,` `application,` and `environment` variables, allowing us to generate a different host for each possible group, application, and environment combination.
+
+The following table summarizes the hosts that are generated by this configuration file:
+
+[%header,cols="^.^40,^.^60",width="100%", stripes=even]
+.Layer possible values on generator inventory
+|===
+| Layer       | Possible values
+| Group       | `storage`, `infrastructure`, `network`
+| Application | `app1`, `app2`
+| Environment | `dev`, `test`, `prod`
+|===
+
+The following is a list of possible hosts:
+
+[%header,cols="^.^30,^.^30,^.^30",width="100%", stripes=even]
+.List of possible hosts
+|===
+| Storage Group     | Infrastructure Group     | Network Group
+| storage-app1-dev  | infrastructure-app1-dev  | network-app1-dev
+| storage-app1-test | infrastructure-app1-test | network-app1-test
+| storage-app1-prod | infrastructure-app1-prod | network-app1-prod
+| storage-app2-dev  | infrastructure-app2-dev  | network-app2-dev
+| storage-app2-test | infrastructure-app2-test | network-app2-test
+| storage-app2-prod | infrastructure-app2-prod | network-app2-prod
+|===
+
+== Use the Ansible Linter
+
+image::linter.png["linter",100,100,float="right",role="center"]
+
+Using an Ansible linter helps ensure the quality, consistency, and adherence to best practices in Ansible playbooks. A linter is a tool that analyzes the playbook code and provides feedback on potential issues, style violations, and optimizations.
+
+- *Selecting a linter*: Choose a reputable and widely used Ansible linter tool, such as `ansible-lint` or `yamllint.`
+
+- *Integration into the development workflow*: Integrate the linter into your development process, incorporating it into your CI/CD pipeline to automatically analyze playbooks and send notifications to inform developers about findings.
+
+- *Regularly run the linter*: Run the linter regularly, ideally after every change or before committing the code, to catch potential issues early and make it a practice to address linter warnings and errors promptly.
+
+- *Continuous improvement*: Learn from linter feedback and use it as an opportunity to improve your Ansible playbook development skills.
+
+Using an Ansible linter will result in more reliable and efficient Ansible playbooks.
+
+- *How to start*:
+
+The easiest way to install `ansible-lint` is with pip:
+
+.Install ansible-lint
+[source,shell]
+----
+$ pip install ansible-lint
+----
+
+Take this simple playbook, located on the path `~/ansible-playbooks` that creates a set of directories on a host:
+
+.create-directories.yml playbook - (Not working)
+[source,yaml]
+----
+include::enablement/code/ansible-lint-recommended-practices/create-directories-bad.yml[]
+----
+
+First, we need to move into the directory where the playbook is located and run the `ansible-lint` command:
+
+.ansible-lint first run
+[source,shell]
+----
+$ cd ~/ansible-playbook
+$ ansible-lint
+ERROR! conflicting action statements: ansible.builtin.file, path
+
+The error appears to be in '/home/user/ansible-playbooks/create-directories.yaml': line 5, column 7, but may be elsewhere in the file depending on the exact syntax problem.
+
+The offending line appears to be:
+
+  tasks:
+    - name: Create directories
+      ^ here
+
+Finished with 1 failure(s), 0 warning(s) on 1 file.
+----
+
+The linter identified an error beginning with the very first line of the first task telling you where to start looking. As the error is already identified with comments, you can fix the indentation errors.
+
+.create-directories.yml playbook (Fixed)
+[source,yaml]
+----
+include::enablement/code/ansible-lint-recommended-practices/create-directories-fixed.yml[]
+----
+
+To confirm our fix, run the `ansible-lint` command again:
+
+.ansible-lint second run
+[source,shell]
+----
+$ cd ~/ansible-playbooks
+$ ansible-lint
+WARNING  Listing 2 violation(s) that are fatal
+risky-file-permissions: File permissions unset or incorrect
+create-directories.yml:4 Task/Handler: Create directories
+
+yaml: no new line character at the end of file (new-line-at-end-of-file)
+create-directories.yml:12
+----
+
+There's no error but a fatal warning from two separate rules this time. The `risky-file-permissions` module warns that the file permissions aren't specified in a task that creates folders.
+
+The `yaml` rule warns that there's no newline character at the end of the file.
+
+Fix the first error by specifying file permissions and the second error by adding a new line at the end of the YAML:
+
+.create-directories.yml playbook (Improved)
+[source,yaml]
+----
+include::enablement/code/ansible-lint-recommended-practices/create-directories-good.yml[]
+----
+
+Let's run the `ansible-lint` one more time:
+
+.ansible-lint last run
+[source,shell]
+----
+$ ansible-lint
+$
+----
+
+[NOTE]
+====
+No output means no error on the playbook analyzed.
+====
+
+== Use the Ansible Builder
+
+image::builder.png["builder",100,100,float="left",role="center"]
+
+Using Ansible Builder facilitates the creation and management of Ansible execution environments. Ansible Builder is a command-line tool that allows you to package Ansible content, including playbooks, roles, and collections, along with their dependencies, into containerized execution environments.
+
+- *Understanding execution environments*: Familiarize yourself with the concept of execution environments in Ansible. Understand that execution environments encapsulate Ansible content and its dependencies, ensuring consistent and isolated runtime environments.
+
+- *Building execution environments*: Use Ansible Builder to create execution environments based on your project requirements. Specify the desired Ansible version, dependencies in the build configuration, and external dependencies such as Python libraries or system packages.
+
+- *Managing execution environments*: Maintain a version control system for your execution environment definitions to track changes and ensure reproducibility. Regularly update and rebuild your execution environments to incorporate updates, security patches, and dependency changes.
+
+- *Integrating with deployment pipelines*: Incorporate Ansible Builder into your CI/CD pipeline to automate the creation and deployment of execution environments.
+
+- *Sharing execution environments*: Share and distribute your execution environments across your organization to promote collaboration and code reuse.
+
+- *How to start*:
+
+{cust} can easily get started with the `ansible-builder` tool on any {rhel} 9 host that has a valid {aap} subscription attached to the host.
+
+Begin by validating the {aap} repo is enabled and install the ansible-builder tool:
+
+.Commands to enable repo and install ansible-builder
+[source,shell]
+----
+$ dnf install --enablerepo=ansible-automation-platform-2.4-for-rhel-9-x86_64-rpms ansible-builder
+$ dnf install ansible-builder
+----
+
+[NOTE]
+====
+Once the tool is installed, it can be called from the command line by typing `ansible-builder.`
+====
+
+=== Writing a Definition File
+
+Create a new directory workspace and initialize the definition file by specifying version 3, released with {aap} 2.4.
+
+In this example, we are creating a directory called `ee-netcommon-minimum` to create a custom execution environment to support a playbook that executes a telnet module.
+
+.Create working directory and initial the definition file
+[source,shell]
+----
+$ mkdir ee-netcommon-minimum; cd
+$ echo "version: 3
+.
+.
+." > execution-environment.yml
+----
+
+The `execution-environment.yml` yaml file we created is the *definition file* we define that the `ansible-builder` tool uses to create the execution environment image.
+
+[NOTE]
+====
+In the world of Ansible Builder, the "definition" is a YAML file that outlines the **Execution Environment's** Collection-level dependencies, base image source, and overrides for specific items within the Execution Environment.
+
+The `ansible-builder build` command takes the definition file as an input and outputs the build context necessary for creating an Execution Environment image, which it then uses to build. That same build context can consistently rebuild the Execution Environment image elsewhere, which enables users to create distributable working environments for any Collections.
+====
+
+To complete the *definition file* specify:
+
+. **additional_build_files**: Specifies files to be added to the build context directory. During any build stage, these can then be referenced or copied by `additional_build_steps.`
+. **additional_build_steps**: Specifies custom build commands for any build phase. These commands will be inserted directly into the build instruction file for the container runtime (e.g., Containerfile or Dockerfile).
+. **build_arg_defaults**: Specifies default values for build args as a dictionary.
+. **dependencies**: Specifies dependencies to install into the final image, including `ansible-core,` `ansible-runner,` `Python packages, ``system packages`, and `Ansible Collections.`
+. **images**: Specify the base image to be used. At a minimum, you **MUST** specify a source, image, and tag for the base image.
+. **options**: A dictionary of keywords/options that can affect builder runtime functionality.
+. **version**: An integer value that sets the schema version of the execution environment definition file.
+
+Below is a simple example of the content that would be in a definition file:
+
+.execution-environment.yml definition file
+[source,yaml]
+----
+include::enablement/code/ansible-builder-recommended-practices/execution-environment.yml[]
+----
+
+In the dependencies section of the definition file above, the `galaxy` parameter points to the file that lists the collections to install inside the execution environment; usually, the file name is `requirements.yml.` The `python` parameter points to the file that lists the Python packages to install; usually, the file name is `requirements.txt.` The `system` parameter points to the file that lists the packages to install, usually the preferred file name is `bindep.txt.`
+
+Below is an example of what might be contained in a `requirements.yml` file
+
+.requirements.yml file
+[source,yaml]
+----
+include::enablement/code/ansible-builder-recommended-practices/requirements.yml[]
+----
+
+The `requirements.txt` file might contain the following content:
+
+.requirements.txt file
+[source,pip]
+----
+include::enablement/code/ansible-builder-recommended-practices/requirements.txt[]
+----
+
+The `bindep.txt` requirements file specifies cross-platform requirements, if there are any. These get processed by `bindep.txt` and then passed to any package manager. An example of the content of a `bindep.txt` file is below:
+
+.bindep.txt file
+[source,pip]
+----
+include::enablement/code/ansible-builder-recommended-practices/bindep.txt[]
+----
+
+Additional commands may be specified in the `additional_build_steps` section to be executed before the main build steps (`prepend`) or after (`append`). The syntax needs to be either a multi-line string or a list.
+
+=== Start the Build
+
+Create an execution environment image by running `ansible-builder build -f execution-environment.yml --tag demo_ee_image,` once it is completed, it produces an image locally that we can manage. The below command shows how to list local images and tag our new image with a friendly name. Then open a terminal from inside the image and list the collections available.
+
+.Validate the output
+[source,shell]
+----
+$ podman images
+$ ansible-builder build -t local/netcommon-ee
+$ podman tag localhost/ansible-execution-env localhost/netcommon-ee
+$ podman run -it localhost/ansible-execution-env bash
+$ ansible-galaxy collection list
+----
+
+Now with the image we created locally, create or update the `ansible.cfg` file to reflect a private automation hub, following the example below specify:
+
+. galaxy - list of galaxy_servers that are defined
+. galaxy_server - definition of server URL and authentication
+
+.Update ansible.cfg
+[source,cfg]
+----
+include::enablement/code/ansible-builder-recommended-practices/ansible.cfg[]
+----
+
+Expand the capabilities of *ansible-builder* by adding the following to the *definition file*
+
+.Add ansible.cfg to the definition file
+[source,yaml]
+----
+include::enablement/code/ansible-builder-recommended-practices/execution-environment-additional.yml[]
+----
+
+Another trick is to turn off SSL errors during development and testing, which can be achieved by adding the _build_arg_defaults_ section to the *definition file* for the execution environment being customized.
+
+.Bypass SSL error for testing
+[source,yaml]
+----
+include::enablement/code/ansible-builder-recommended-practices/execution-environment-build-args.yml[]
+----
+
+Again, tagging the image for release to be pushed to a remote image repository is possible. Log in to the image registry below, and push the image to Quay.
+
+.Podman tag
+[source,shell]
+----
+$ podman login
+$ podman tag localhost/ansible-execution-env localhost/netcommon-hub-ee
+----
+
+=== Distributing
+
+Execution Environment build contexts (as well as the containers built from them) can be easily shared via public or private registries.
+This workflow process allows users to automate tasks that were once more manual (e.g., container images can be scanned and rebuilt automatically when vulnerabilities are discovered inside).  The build context, generated when we ran the `ansible-builder` command, can be committed to source control and utilized later without needing an Ansible Builder, locally or on another system.
+
+.Push image to Automation hub
+[source,shell]
+----
+$ podman push quay.io/netcommon-hub-ee
+----
+
+That is it; now we have a minimal execution environment image to support the playbook that runs the telnet module. This image can be shared among teams for further development or use.
+
+== Place on Execution Environments Only the Needful
+
+image::simplify.png["simplify",100,100,float="right",role="center"]
+
+Place only the necessary components and dependencies on Execution Environments to optimize the size, performance, and security.
+
+- *Identify required components*: Evaluate the specific requirements of your Ansible project, including playbooks, roles, and collections. Determine the dependencies, libraries, and packages essential for your Ansible automation tasks.
+
+- *Exclude unnecessary components*: Exclude any components, dependencies, or packages not directly required for your project. Avoid including unused or redundant content in the execution environments to reduce their size and complexity.
+
+- *Evaluate third-party content*: Assess the necessity of third-party roles or collections used in your Ansible project.
+
+- *Keep environments lightweight*: Strive to maintain light execution environments to optimize resource usage and improve performance.
+
+- *Regularly review and update*: Periodically review the content and dependencies of your execution environments to ensure they remain current.
+
+- *Test and validate*: Validate the functionality and performance of your execution environments to ensure that the functionality of your Ansible playbooks and roles is not affected.
+
+This approach also simplifies the management and maintenance of the execution environments over time.
+
+- *How to start*:
+
+Red Hat Ansible Automation Platform 2.4 provides three prebuilt automation execution environments:
+
+[%header,cols="^.^17,^.^23,^.^60",width="100%", stripes=even]
+.Red Hat prebuild Execution Environments
+|===
+| Short name | Container image | Description
+| Supported     | `ee-supported-rhel8` | An automation execution environment based on `Ansible Core 2.14` that includes Red Hat Ansible Certified Content Collections and their software dependencies.
+| Minimal       | `ee-minimal-rhel8`   | A minimal automation execution environment based on `Ansible Core 2.14`.
+| Compatibility | `ee-29-rhel8`        | An automation execution environment based on `Ansible 2.9`.
+|===
+
+* The **supported** automation execution environment **includes some of the collections that Red Hat supports**. The automation content navigator and automation controller use it by default. Use this automation execution environment with your new playbooks.
+* The **minimal** automation execution environment **only includes the `ansible.builtin` collection**. You usually reserve it as a starting point to build custom automation execution environments.
+* The **compatibility** automation execution environment is based on Ansible 2.9, released before modules were unbundled from the core Ansible package into collections, which is useful when you want to run playbooks written for Ansible 2.9 (or Red Hat Ansible Automation Platform 1.2) that you still need to migrate to Red Hat Ansible Automation Platform 2.
+
+To verify which automation execution environments are available on your system, you can run the following:
+
+.automation execution environments available
+[source,shell]
+----
+$ ansible-navigator images
+----
+
+=== Use Case: Playbooks using Old Versions of Ansible
+
+The following example shows how to run a playbook using the **Compatibility Automation Execution Environment**, which contains `Ansible 2.9` for compatibility with playbooks and content written for previous versions of the Ansible Automation Platform.
+
+Create working directory
+
+.Create working directory
+[source,shell]
+----
+$ mkdir -p ~/ee-compatible
+$ cd ~/ee-compatible
+----
+
+Create a playbook named `compatible-playbook.yml` with the next content:
+
+.compatible-playbook.yml
+[source,yaml]
+----
+include::enablement/code/execution-environment-recommended-practices/compatible-playbook.yml[]
+----
+
+[NOTE]
+====
+The tasks on the `compatible-playbook.yml` file are **NOT** using the FQCN (Full Qualify Collection Name) for the modules; that is the *old way* to write ansible playbooks, as the new method includes the FQCN for each module, for this example, to update the playbook the `yum` module should read `ansible.builtin.yum` and `systemd` becomes `ansible.builtin.systemd.`
+====
+
+The next command is going to download the automation execution environment image and then run the `compatible-playbook.yml` using the downloaded automation execution environment that uses an older version of Ansible, in this case, `Ansible 2.9`/`ee-29-rhel8.`
+
+.Run the `compatible-playbook` using the `ee-29-rhel8` EE
+[source,shell]
+----
+$ ansible-navigator run compatible-playbook.yml --eei registry.redhat.io/ansible-automation-platform-24/ee-29-rhel8:1.0 -m stdout
+----
+
+=== Use Case: Playbooks Using Collections not Included in the Execution Environment
+
+The following use case shows how to find an automation execution environment that includes the required Ansible Content Collections that we need for our projects.
+
+Create working directory
+
+.Create working directory
+[source,shell]
+----
+$ mkdir -p ~/ee-custom
+$ cd ~/ee-custom
+----
+
+Create a playbook named `acl-playbook.yml` with the next content:
+
+.acl-playbook.yml
+[source,yaml]
+----
+include::enablement/code/execution-environment-recommended-practices/acl-playbook.yml[]
+----
+
+Identify the modules that the playbook uses.
+
+- `ansible.posix.acl`
+- `ansible.builtin.debug`
+
+[NOTE]
+====
+To successfully run the playbook, you need the `ansible.posix.acl` module, part of the `ansible.posix` Ansible Content Collection available in the Execution Environment.
+====
+
+Use the `ansible-navigator images` command to pull the **Minimal Execution Environment** and analyze it.
+
+.Download the `ee-minimal-rhel8` Execution Environment
+[source,shell]
+----
+$ ansible-navigator images --eei registry.redhat.io/ansible-automation-platform/ee-minimal-rhel8:2.14
+----
+
+Press `**1**` to inspect this Execution Environment(`ee-minimal-rhel8`). Then, press `**2**` to select the **Ansible version and collections** option.
+
+.Analyzing the `ee-minimal-rhel8` Execution environment
+[source,shell]
+----
+0│---
+1│ansible:
+2│  collections:
+3│    details: {}
+4│    errors:
+5│    - |-
+6│      ERROR! - None of the provided paths were usable. Please specify a valid path with --collections-path
+7│  version:
+8│    details: ansible [core 2.14.6]
+----
+
+The resulting screen indicates that the Minimal Execution Environment **does not** contain any additional Ansible Content Collections, and it provides `Ansible Core 2.14.6`.
+
+Type `:q` and press `Enter` to exit the `ansible-navigator` command.
+
+[IMPORTANT]
+====
+The `ee-minimal-rhel8` Execution Environment **does not help run the `acl-playbook.yaml` playbook**.
+====
+
+Let's do the same analysis with the Supported/`ee-supported-rhel8` Execution Environment.
+
+Use the `ansible-navigator` command to pull down and inspect the **Supported Automation Execution Environment**.
+
+.Download the `ee-supported-rhel8` Execution Environment
+[source,shell]
+----
+$ ansible-navigator images --eei registry.redhat.io/ansible-automation-platform-23/ee-supported-rhel8:1.0
+----
+
+Press `**2**` to inspect the `ee-supported-rhel8:1.0` Execution Environment. Then, press `**2**` to select the **Ansible version and collections** option.
+
+.Analyzing the `ee-supported-rhel8` Execution Environment
+[source,shell]
+----
+ 0│---
+ 1│ansible:
+ 2│  collections:
+ 3│    details:
+ 4│      amazon.aws: 5.1.0
+ 5│      ansible.controller: 4.3.0
+ 6│      ansible.netcommon: 4.1.0
+ 7│      ansible.network: 1.2.0
+ 8│      ansible.posix: 1.3.0
+ 9│      ansible.security: 1.0.0
+10│      ansible.snmp: 1.0.1
+11│      ansible.utils: 2.7.0
+12│      ansible.windows: 1.12.0
+13│      ansible.yang: 1.0.0
+14│      arista.eos: 6.0.0
+15│      cisco.asa: 4.0.0
+16│      cisco.ios: 4.4.0
+17│      cisco.iosxr: 5.0.0
+18│      cisco.nxos: 4.1.0
+19│      cloud.common: 2.1.2
+20│      frr.frr: 2.0.0
+21│      ibm.qradar: 2.1.0
+22│      junipernetworks.junos: 4.0.0
+23│      kubernetes.core: 2.3.2
+24│      openvswitch.openvswitch: 2.1.0
+25│      redhat.insights: 1.0.7
+26│      redhat.openshift: 2.2.0
+27│      redhat.rhv: 2.1.0
+28│      redhat.satellite: 3.3.0
+29│      servicenow.itsm: 1.3.3
+30│      splunk.es: 2.1.0
+31│      trendmicro.deepsec: 2.0.0
+32│      vmware.vmware_rest: 2.2.0
+33│      vyos.vyos: 4.0.0
+34│  version:
+35│    details: ansible [core 2.14.6]
+----
+
+The resulting screen indicates the **Supported Execution Environment** contains the `ansible.posix` Ansible Content Collection.
+
+Type `:q` and press `Enter` to exit the `ansible-navigator` command.
+
+[IMPORTANT]
+====
+The `ee-supported-rhel8` Execution Environment contains the `ansible.posix` Ansible Content Collection you need. **You can run the prebuilt playbook using this Execution Environment.**
+====
+
+[NOTE]
+====
+With what we have observed thus far, we hypothesize that the **Minimal Execution Environment** won't work with the `acl-playbook.yml` because it does not include the `ansible.posix` Ansible Content Collection or any other Ansible Content Collection. And the **Supported Execution Environment** includes the necessary `ansible.posix`  Ansible Content Collection to successfully run the `acl-playbook.yml` playbook.
+====
+
+Let's confirm our hypothesis. Use the `ansible-navigator` command to run the `acl-playbook.yml` playbook using the **Minimal Execution Environment**.
+
+.Run the `acl-playbook.yml` using the `ee-minimal-rhel8` Execution Environment
+[source,shell]
+----
+$ ansible-navigator run acl-playbook.yml -m stdout --eei ee-minimal-rhel8:2.14
+ERROR! couldn\'t resolve module/action 'ansible.posix.acl'. This often indicates a misspelling, missing collection, or incorrect module path.
+
+The error appears to be in '/home/user/acl_playbook.yml': line 6, column 7, but may
+be elsewhere in the file, depending on the exact syntax problem.
+
+The offending line appears to be:
+
+  tasks:
+    - name: Obtain the ACLs for /var/www/html directory
+      ^ here
+Please review the log for errors.
+----
+
+As expected, the playbook cannot resolve the `ansible.posix.acl` module, causing it to fail.
+
+Use the `ansible-navigator` command to run the `acl-playbook.yml` playbook using the `ee-supported-rhel8:1.0` Execution Environment.
+
+.Run the `acl-playbook.yml` using the `ee-supported-rhel8` Execution Environment
+[source,shell]
+----
+$ ansible-navigator run acl-playbook.yml -m stdout --eei ee-supported-rhel8:1.0
+PLAY [Retrieving ACLs using the ansible.posix collection] **********************
+
+TASK [Obtain the ACLs for /var/www/html directory] *****************************
+ok: [node3]
+ok: [node2]
+ok: [node1]
+
+TASK [Print the ACLs obtained for /var/www/html directory] *********************
+ok: [node1] => {
+    "acl_info.acl": [
+        "user::rwx",
+        "group::r-x",
+        "other::r-x"
+    ]
+}
+ok: [node2] => {
+    "acl_info.acl": [
+        "user::rwx",
+        "group::r-x",
+        "other::r-x"
+    ]
+}
+ok: [node3] => {
+    "acl_info.acl": [
+        "user::rwx",
+        "group::r-x",
+        "other::r-x"
+    ]****
+}
+
+PLAY RECAP *********************************************************************
+node1                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node2                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node3                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+----
+
+[IMPORTANT]
+====
+The **Supported Execution Environment** contains the `ansible.posix` Ansible Content Collection, and the command succeeds.
+====
+
+== Use Case, Creating and Sharing Ansible collections
+
+image::share.png["share",100,100,float="left",role="center"]
+
+Ansible collections provide a structured and modular approach to packaging and distributing Ansible content.
+
+- *Utilize existing collections*: Find Ansible collections at the Ansible Galaxy or other reliable sources that provide pre-built modules, plugins, playbooks, and roles for specific use cases or technologies.
+
+- *Create custom collections*: Create your own Ansible collections to encapsulate and share reusable automation content within your organization. Follow Ansible's best practices and guidelines for creating collections, including naming conventions and structure.
+
+- *Version and distribute collections*: Apply versioning to your collections to ensure compatibility and track changes over time. Please make sure to document your custom collections' purpose, usage, and dependencies to facilitate their adoption and understanding.
+
+- *Collaborate and contribute*: Engage with the Ansible community and contribute your collections to share knowledge and enhance the ecosystem. Participate in discussions, forums, and contribution channels to receive feedback and improve the quality of your collections.
+
+- *Test and validate*: Test your collections thoroughly to ensure their functionality, reliability, and compatibility with your target environments.
+
+- *How to start*:
+
+Ansible Content Collections, or collections, represent the new standard of distributing, maintaining, and consuming automation. Combining multiple types of Ansible content (playbooks, roles, modules, and plugins) improves flexibility and scalability.
+
+In addition to downloading collections through the browser, the `ansible-galaxy` command line utility has been updated to manage collections, providing much of the same functionality as has always been present to manage, create and consume roles.
+
+For example, `ansible-galaxy collection init` can create a starting point for a new user-created collection.
+
+.Create a new collection
+[source,shell]
+----
+$ ansible-galaxy collection init my_namespace/my_collection
+----
+
+`ansible-galaxy collection install` can be used to install a collection on the system.
+
+.Install a collection
+[source,shell]
+----
+$ ansible-galaxy collection install newswangerd.collection_demo
+$ ansible-galaxy collection install -p ./collections newswangerd.collection_demo
+----
+
+[IMPORTANT]
+====
+The `ansible-galaxy` command was originally written for `ansible-playbook` users, for whom the **control node and the automation execution environment are the same systems**. The ansible-galaxy command installed files in the / usr/share/ansible/collections directory on the control node so the ansible-playbook command could use them.
+Red Hat Ansible Automation Platform 2 **separates automation execution environments from the control node**, so they run in containers. These container-based automation execution environments have limited access to the control node's file systems. When you run the playbook in the container, the `collections_paths` directive uses the `/usr/share/ansible/collections` directory inside the container, not on the control node. Therefore, **if you install your collections in the `~/.ansible/collections` or `/usr/share/ansible/collections` directories on the control node, the automation execution environment cannot use them.**
+However, automation execution environments have access to the directory that hosts their playbook. If you install your collections in a `collections/`` directory in the same directory as your playbook, then the automation execution environment can access them.
+====
+
+You can create a `requirements.yml` file to list all the collections you need to install to run playbooks in your Ansible project.
+By adding a `requirements.yml` file in your Ansible project, your team members can identify the required collections and use the `ansible-galaxy` command mentioned previously to install them manually. Also, the automation controller detects that file and automatically installs the collections it specifies before running your playbook.
+
+The following `requirements.yml` file lists several collections to install. You can target a specific version of an Ansible Content Collection or provide local or remote `.tar` files or Git repositories as the source of the collection.
+
+.Collections requirements.yml
+[source,yaml]
+----
+include::enablement/code/ansible-collections-recommended-practices/requirements.yml[]
+----
+
+You can process the file with the `ansible-galaxy collection install` command to install all the collections defined on the `requirements.yml` file.
+
+.Install collections from `requirements.yml`
+[source,shell]
+----
+$ ansible-galaxy collection install -r requirements.yml
+$ ansible-galaxy collection install -r requirements.yml -p ./collections
+----
+
+Now, we can verify the installed collections in the default Execution Environment; note that also shows the collections installed on the `./collections` directory from the current directory.
+
+.Verify the installed collections
+[source,shell]
+----
+$ ansible-navigator collections
+----
+
+With the required collections in place, we can now run the playbook that uses it.
+
+.my-collection-playbook.yml - reference a collection content by its fully qualified collection name (FQCN)
+[source,yaml]
+----
+include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-1.yml[]
+----
+
+.my-collection-playbook.yml - reference a role or any type of plugin distributed within the collection
+[source,yaml]
+----
+include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-2.yml[]
+----
+
+.my-collection-playbook.yml - reference to modules and plugins by their short-form names using the collection section.
+[source,yaml]
+----
+include::enablement/code/ansible-collections-recommended-practices/my-collection-playbook-3.yml[]
+----
+
+.Run the playbook that uses collections
+[source,shell]
+----
+$ ansible-navigator ansible-navigator run my-collection-playbook.yml -m stdout
+----
+
+////
+== Use Ansible Autoscaling
+
+image::scaling.png["scaling",200,200,float="left",role="center"]
+
+Ansible Autoscaling enables the automatic provisioning and de-provisioning of resources to ensure optimal utilization and efficient scaling.
+
+- *Scalability and elasticity*: Ansible Autoscaling dynamically adds or removes resources based on workload demands, handling sudden spikes in traffic without manual intervention.
+
+- *Automated resource management*: Ansible Autoscaling integrates with cloud platforms, such as AWS, Azure, or Google Cloud, to automatically provision and configure new instances or virtual machines. It provides an automated mechanism for managing the lifecycle of resources, including creation, configuration, and termination, based on predefined scaling policies.
+
+- *Cost optimization*: By leveraging Ansible Autoscaling, you can optimize costs by dynamically adjusting the number of resources in response to workload fluctuations, ensuring you only pay for the resources you need.
+
+- *Flexible scaling policies*: Ansible Autoscaling supports various scaling policies, such as scheduled scaling, reactive scaling, or custom-defined policies based on specific metrics or thresholds. You can define rules and conditions to trigger scaling actions, ensuring resources are provisioned or de-provisioned at the right time based on your business requirements.
+
+- *Integration with Ansible automation*: Ansible Autoscaling seamlessly integrates with your existing playbooks, roles, and automation workflows. You can incorporate autoscaling actions into your infrastructure-as-code scripts, allowing for consistent and repeatable provisioning and configuration of resources.
+
+- *Monitoring and metrics*:
+Ansible Autoscaling provides monitoring and metrics capabilities to track resource utilization, performance, and scaling events to help you make informed decisions and optimize resource allocation.
+
+- *High availability and fault tolerance*: Ansible Autoscaling helps ensure high availability and fault tolerance by automatically replacing or adding resources in case of failures or disruptions.
+////
