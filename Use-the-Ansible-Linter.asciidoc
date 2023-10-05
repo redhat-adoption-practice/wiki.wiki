@@ -133,7 +133,4 @@ $ ansible-lint
 $
 ----
 
-[NOTE]
-====
-No output means no error on the playbook analyzed.
-====
+NOTE: No output means no error on the playbook analyzed.
