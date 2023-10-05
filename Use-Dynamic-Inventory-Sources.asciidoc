@@ -95,7 +95,7 @@ yaml                Uses a specific YAML file as an inventory source
 
 = GitOps for Managing Ansible Inventories
 
-image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/multistage-environment.png[]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/multistage-environment.png["multistage-environment"]
 
 Working with multistage environments and maintaining separate inventories and group_vars directories for each operating environment is recommended in Ansible. This methodology promotes a clean and organized structure for your infrastructure management, providing several advantages:
 
@@ -155,7 +155,7 @@ my_ansible_project/
 
 Following this method allows easy and understandable integration with GitHub https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment[Environments]
 
-image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/github-environments.png[]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/github-environments.png["github-environments"]
 
 NOTE: Regarding the usage of UUIDs, leveraging UUIDs as unique identifiers for hosts in Ansible is a recommended practice helping to prevent conflicts or duplication of records and ensuring that each host is uniquely identifiable, even if hostnames or other attributes change. When pulling hosts into Ansible, using UUIDs will strengthen the integrity of your inventory and improve overall system stability.
 
@@ -176,7 +176,7 @@ plugin: amazon.aws.aws_ec2
 aws_access_key: <YOUR-AWS-ACCESS-KEY-HERE>
 # The secret access key for your AWS account.
 aws_secret_key: <YOUR-AWS-SECRET-KEY-HERE>
-# The security token for your AWS account. AWS_SECURITY_TOKEN is onnly supported for backward compatibility
+# The security token for your AWS account. AWS_SECURITY_TOKEN is only supported for backward compatibility
 security_token: <YOUR-AWS-SECURITY-TOKEN-HERE>
 ----
 
