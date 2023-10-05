@@ -1,0 +1,38 @@
+== Use handlers to manage task execution when there are dependencies
+
+For example, managing logs on a specific location, we move from having a workflow that looks like this: 
+
+- name: Make sure a directory for logs exists
+- name: Find old logs in the directory
+- name: List the logs we will delete
+- name: Delete old log files
+
+The following tasks can be created with handlers avoiding execution of code when is unnecessary. 
+
+The code will look something like this:
+
+[source, shell]
+----
+    - name: Make sure the log directory exists
+      win_file:
+        path: "{{ log_directory }}"
+        state: directory
+      notify:
+        - Find old files in the log directory
+
+  handlers:
+
+    - name: Find old files in the log directory
+      win_find:
+        paths: "{{ log_directory }}"
+        age: "{{ log_expiration | default('90d') }}"
+      register: old_logs
+      notify:
+        - name: Delete old log files
+
+    - name: Delete old log files
+      win_file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ old_logs.files }}"
+----
