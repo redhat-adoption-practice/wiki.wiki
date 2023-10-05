@@ -4,11 +4,11 @@ image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/builder
 
 Using Ansible Builder facilitates the creation and management of Ansible execution environments. Ansible Builder is a command-line tool that allows you to package Ansible content, including playbooks, roles, and collections, along with their dependencies, into containerized execution environments.
 
-- *Understanding execution environments*: Familiarize yourself with the concept of execution environments in Ansible. Understand that execution environments encapsulate Ansible content and its dependencies, ensuring consistent and isolated runtime environments.
+- *Understanding execution environments*: You can familiarize yourself with the concept of execution environments in Ansible. Just so you know, execution environments encapsulate Ansible content and its dependencies, ensuring consistent and isolated runtime environments.
 
 - *Building execution environments*: Use Ansible Builder to create execution environments based on your project requirements. Specify the desired Ansible version, dependencies in the build configuration, and external dependencies such as Python libraries or system packages.
 
-- *Managing execution environments*: Maintain a version control system for your execution environment definitions to track changes and ensure reproducibility. Regularly update and rebuild your execution environments to incorporate updates, security patches, and dependency changes.
+- *Managing execution environments*: Maintain a version control system for your execution environment definitions to track changes and ensure reproducibility. Please update and rebuild your execution environments regularly to incorporate updates, security patches, and dependency changes.
 
 - *Integrating with deployment pipelines*: Incorporate Ansible Builder into your CI/CD pipeline to automate the creation and deployment of execution environments.
 
@@ -38,7 +38,7 @@ Create a new directory workspace and initialize the definition file by specifyin
 
 In this example, we are creating a directory called `ee-netcommon-minimum` to create a custom execution environment to support a playbook that executes a telnet module.
 
-.Create working directory and initial the definition file
+.Create a working directory and initial the definition file
 [source,shell]
 ----
 $ mkdir ee-netcommon-minimum; cd
@@ -92,7 +92,7 @@ additional_build_steps:
     - RUN ls -la /etc
 ----
 
-In the dependencies section of the definition file above, the `galaxy` parameter points to the file that lists the collections to install inside the execution environment; usually, the file name is `requirements.yml.` The `python` parameter points to the file that lists the Python packages to install; usually, the file name is `requirements.txt.` The `system` parameter points to the file that lists the packages to install, usually the preferred file name is `bindep.txt.`
+In the dependencies section of the definition file above, the `galaxy` parameter points to the file that lists the collections to install inside the execution environment; usually, the file name is `requirements.yml.` The `python` parameter points to the file that lists the Python packages to install; usually, the file name is `requirements.txt.` The `system` parameter points to the file that lists the packages to install usually the preferred file name is `bindep.txt.`
 
 Below is an example of what might be contained in a `requirements.yml` file
 
@@ -130,7 +130,7 @@ Additional commands may be specified in the `additional_build_steps` section to 
 
 == Start the Build
 
-Create an execution environment image by running `ansible-builder build -f execution-environment.yml --tag demo_ee_image,` once it is completed, it produces an image locally that we can manage. The below command shows how to list local images and tag our new image with a friendly name. Then open a terminal from inside the image and list the collections available.
+Create an execution environment image by running `ansible-builder build -f execution-environment.yml --tag demo_ee_image,` once it is completed, it produces an image locally that we can manage. The below command shows how to list local images and tag our new image with a friendly name. Then, open a terminal inside the image and list the available collections.
 
 .Validate the output
 [source,shell]
@@ -142,7 +142,7 @@ $ podman run -it localhost/ansible-execution-env bash
 $ ansible-galaxy collection list
 ----
 
-Now with the image we created locally, create or update the `ansible.cfg` file to reflect a private automation hub, following the example below specify:
+Now, with the image we created locally, create or update the `ansible.cfg` file to reflect a private automation hub, following the example below:
 
 . galaxy - list of galaxy_servers that are defined
 . galaxy_server - definition of server URL and authentication
@@ -180,7 +180,7 @@ dependencies:
   system: bindep.txt
 
 additional_build_files:
-  # copy arbitary files next to this EE Definition into the build context - we can refer to them later
+  # copy arbitrary files next to this EE Definition into the build context - we can refer to them later
   - src: files
     dest: configs
 
@@ -208,7 +208,7 @@ dependencies:
   system: bindep.txt
 
 additional_build_files:
-  # copy arbitary files next to this EE Definition into the build context - we can refer to them later
+  # copy arbitrary files next to this EE Definition into the build context - we can refer to them later
   - src: files
     dest: configs
 
@@ -220,7 +220,7 @@ build_arg_defaults:
   ANSIBLE_GALAXY_CLI_COLLECTION_OPTS: '--ignore-certs'
 ----
 
-Again, tagging the image for release to be pushed to a remote image repository is possible. Log in to the image registry below, and push the image to Quay.
+Again, tagging the image for release to be pushed to a remote image repository is possible. Log in to the image registry below and push the image to Quay.
 
 .Podman tag
 [source,shell]
@@ -234,7 +234,7 @@ $ podman tag localhost/ansible-execution-env localhost/netcommon-hub-ee
 Execution Environment build contexts (as well as the containers built from them) can be easily shared via public or private registries.
 This workflow process allows users to automate tasks that were once more manual (e.g., container images can be scanned and rebuilt automatically when vulnerabilities are discovered inside).  The build context, generated when we ran the `ansible-builder` command, can be committed to source control and utilized later without needing an Ansible Builder, locally or on another system.
 
-.Push image to Automation hub
+.Push the image to Automation hub
 [source,shell]
 ----
 $ podman push quay.io/netcommon-hub-ee
