@@ -1,0 +1,14 @@
+Ensure tasks are idempotent, which can be run multiple times without causing unintended side effects, preventing unnecessary changes and promoting predictability.
+
+.nginx-service.yml playbook
+[source,yaml]
+----
+---
+- name: Ensure Nginx Service is Running
+  hosts: webservers
+  tasks:
+    - name: Start Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+----
