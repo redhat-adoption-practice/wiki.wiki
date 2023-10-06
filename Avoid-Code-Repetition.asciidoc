@@ -1,4 +1,4 @@
-== Avoid Creating Multiple Tasks when they can be managed in one
+Avoid Creating Multiple Tasks when they can be managed in one.
 
 Instead of creating a task that ensures a folder exists and then another task to clean the existent content of the directory.
 
