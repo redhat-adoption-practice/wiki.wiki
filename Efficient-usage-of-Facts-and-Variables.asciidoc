@@ -1,6 +1,4 @@
-= Efficient usage of Facts and Variables
-
-It's important to use facts and variables effectively in your playbook to optimize computing time and resources.
+Using facts and variables effectively in your playbook to optimize computing time and resources is important.
 
 - Use facts when you need to cache and reuse data in another playbook or the same one.
 - Use variables when you only need data during the execution of the current playbook and expect it to change on the next run.
