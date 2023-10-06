@@ -1,5 +1,3 @@
-= Tasks that run when changed should likely be handlers
-
 Suppose a task has a `when: result.changed` condition, it effectively acts as a handler. The recommended approach is to use notify and move tasks to handlers. Handlers can also be re-used!
 
 .Problematic code
