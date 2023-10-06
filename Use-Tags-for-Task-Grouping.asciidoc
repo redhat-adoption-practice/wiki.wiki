@@ -1,0 +1,27 @@
+Assign `tags` to tasks to categorize and group them based on functionality or purpose, allowing for selective execution of specific tasks using the `--tags` option.
+
+.application.yml playbook
+[source,yaml]
+----
+---
+- name: Deploy Application
+  hosts: appservers
+  tasks:
+    - name: Install Application Dependencies
+      ansible.builtin.yum:
+        name: "{{ item }}"
+        state: present
+      with_items:
+        - python3
+        - python3-pip
+      tags:
+        - setup
+
+    - name: Configure Application
+      ansible.builtin.template:
+        src: app.conf.j2
+        dest: /etc/app.conf
+        mode: "0644"
+      tags:
+        - config
+----
