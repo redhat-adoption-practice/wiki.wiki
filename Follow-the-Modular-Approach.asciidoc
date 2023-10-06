@@ -1,0 +1,12 @@
+Like the previous point, break down your playbook into smaller, reusable **roles and tasks** promoting code reusability and making maintenance easier.
+
+.example.yml playbook
+[source,yaml]
+----
+---
+- name: Example Playbook
+  hosts: all
+  roles:
+    - webserver
+    - database
+----
