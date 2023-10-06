@@ -1,0 +1,21 @@
+Use Ansible's error handling mechanisms like `failed_when` and `block/rescue` to gracefully handle errors and failures during playbook execution.
+
+.install-package.yml playbook
+[source,yaml]
+----
+---
+- name: Ensure the Package is Installed
+  hosts: all
+  tasks:
+    - name: Install package
+      ansible.builtin.yum:
+        name: python3
+        state: present
+      failed_when: false
+      register: result
+
+    - name: Notify if Package Installation Failed
+      ansible.builtin.debug:
+        msg: "Package installation failed!"
+      when: result.failed
+----
