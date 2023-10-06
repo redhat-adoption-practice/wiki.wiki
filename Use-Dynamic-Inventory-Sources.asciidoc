@@ -12,6 +12,15 @@ Using dynamic inventory sources allows Ansible to dynamically fetch inventory in
 
 - *Maintain consistency and accuracy*: Dynamic inventory ensures your infrastructure is always up to date, reducing risks and human errors and ensuring consistency.
 
+
+To simplify generating a list of target hosts for Ansible using dynamic inventory and enhance the user experience. 
+
+1. Leverage the integrated dynamic inventories within the Ansible Automation Platform, as they provide real-time information about the managed infrastructure, facilitating the selection of desired hosts for Ansible operations. 
+2. Use the platform's filtering capabilities to narrow the list of target hosts based on specific criteria such as host attributes, tags, or groups, ensuring the hosts meet the playbook requirements. 
+3. When predefined inventories fall short, utilize Ansible facts to generate ad-hoc inventories tailored to specific requirements. 
+4. Implement validation and error handling procedures to prevent errors during playbook execution, verifying that the selected hosts meet prerequisites and are compatible with the intended operations. 
+5. Implement role-based access control (RBAC) mechanisms to assign appropriate permissions and restrict user access to a predefined set of managed nodes, reducing the risk of unauthorized or accidental changes to other hosts based on user roles and responsibilities.
+
 - *How to start*:
 
 The inventory is one of its fundamental pieces for Ansible and is a list of machines and possible variables against which you can run your Ansible playbooks.
