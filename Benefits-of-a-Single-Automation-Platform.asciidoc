@@ -1,5 +1,3 @@
-= Benefits of a Single Automation Platform
-
 Implementing a single automation platform like {aap} can propel {customer} beyond ad-hoc incremental efficiencies and break down silos across the organization.
 
 A single automation platform offers numerous advantages that multiple disconnected tools cannot match:
