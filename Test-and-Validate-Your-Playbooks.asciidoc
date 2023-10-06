@@ -1,0 +1,6 @@
+You can regularly test and validate your playbooks to ensure they work as expected. Use Ansible's dry-run mode (`--check`) and syntax checking (`ansible-playbook --syntax-check`) to catch any potential issues before execution.
+
+[source,shell]
+----
+$ ansible-playbook --syntax-check playbook.yml
+----
