@@ -14,4 +14,4 @@ A single automation platform offers numerous advantages that multiple disconnect
 
 - *Focus on reliability*: By utilizing a single platform, {customer} can enhance the reliability and stability of their automation processes, including robust monitoring, troubleshooting, and error-handling capabilities that ensure consistent and dependable automation operations.
 
-- *Speak a unified language across teams*: A unified automation platform establishes a common language and standards, allowing teams to communicate effectively and align their efforts reducing confusion, improving coordination, and facilitating cross-team collaboration.
+- *Speak a unified language across teams*: A unified automation platform establishes a common language and standards, allowing teams to communicate effectively and align their efforts, reducing confusion, improving coordination, and facilitating cross-team collaboration.
