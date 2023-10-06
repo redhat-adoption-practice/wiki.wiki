@@ -1,6 +1,4 @@
-= Risky Shell Pipe
-
-Using the Ansible shell module should be restricted only to special cases when no Ansible module can handle a situation. When using pipes in a shell command, enabling the `pipefail` option is recommended. The return status of a pipeline is the exit status of the command. The `pipefail` option ensures that tasks fail as expected if the first command fails.
+Using the Ansible shell module should be restricted only to special cases when no Ansible module can handle a situation. Enabling the `pipefail` option is recommended when using pipes in a shell command. The return status of a pipeline is the exit status of the command. The `pipefail` option ensures that tasks fail as expected if the first command fails.
 
 .Problematic code
 [source,yaml]
