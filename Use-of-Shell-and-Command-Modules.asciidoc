@@ -1,0 +1,14 @@
+== Use of Shell and Command Modules
+
+The SHELL and COMMAND Ansible modules execute scripts provided by third-party vendors. This enables {customer} to manage services and appliances effectively within their infrastructure.
+
+While using the `SHELL` and `COMMAND` Ansible modules enables you to execute scripts and virtually any command, it is recommended to consider the following suggestions for enhanced effectiveness, maintainability, and security. 
+
+- Always start by exploring Vendor-Specific Modules available in the Ansible community and Red Hat ecosystem, which provide native support for diverse system and device management. 
+- If using external scripts, remember to assess the security implications, validating their integrity and authenticity to mitigate the risk of unauthorized or malicious code execution. 
+- Consider the level of *idempotence* the commands and scripts provide to ensure consistency.
+- Implement programmatic checks in your ansible code to avoid unintended changes. 
+- Refactor common tasks and functionalities that can be extracted from scripts into custom Ansible modules to enhance code reusability, readability, and maintainability. 
+- Implement proper error handling, graceful failure mechanisms, and meaningful error messages to address unexpected scenarios. 
+- Regularly update and validate your scripts to maintain compatibility with target systems. 
+- Consider utilizing Ansible Vault to securely store and encrypt sensitive information if the scripts require passwords or access tokens.
