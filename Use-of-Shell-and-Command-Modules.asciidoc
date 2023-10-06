@@ -1,5 +1,3 @@
-== Use of Shell and Command Modules
-
 The SHELL and COMMAND Ansible modules execute scripts provided by third-party vendors. This enables {customer} to manage services and appliances effectively within their infrastructure.
 
 While using the `SHELL` and `COMMAND` Ansible modules enables you to execute scripts and virtually any command, it is recommended to consider the following suggestions for enhanced effectiveness, maintainability, and security. 
