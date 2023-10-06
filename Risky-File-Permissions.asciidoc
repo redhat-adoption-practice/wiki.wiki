@@ -1,5 +1,3 @@
-= Risky file permissions
-
 Creating directories and files without explicitly setting file permissions too open or unpredictable. This applies to any module that generates files or folders.
 
 .Problematic code
