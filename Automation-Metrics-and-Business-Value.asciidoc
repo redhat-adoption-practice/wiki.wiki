@@ -1,0 +1,17 @@
+= Automation Metrics and Business Value
+
+It is essential to identify, baseline, measure, and report on key metrics to validate the return on investment resulting from the successful implementation of a modern automation platform. These metrics can be tracked and presented on a management dashboard, providing valuable insights for decision-making.
+
+The suggested metrics for evaluating the effectiveness of the automation platform implementation include the following:
+
+- *Volume of Automated Changes and Progression*: Measure the number of automated changes and their progression over time compared to the number of managed nodes. This metric highlights the level of automation achieved and the platform's scalability.
+
+- *Number of Manual Changes*: Track the number of changes executed manually, explicitly comparing the number of change request tickets executed manually versus the total number of SSH/RDP accesses or UI logins on target systems. This metric helps quantify the reduction in manual effort and showcases the platform's impact on streamlining processes.
+
+- *Mean Time to Change for a Service*: Calculate the time taken from identifying the need for a change to successfully executing the change in production. This metric measures the efficiency and speed of the automation platform in implementing requested changes.
+
+- *Change Failure Rate*: Monitor the rate of change failures to assess the platform's stability and the effectiveness of change management processes. This metric provides insights into the platform's reliability and impact on minimizing disruptions.
+
+- *Operational Expenses*: Evaluate operational expenses before and after implementing the automation platform. Compare the costs associated with resources, hardware, software, and services needed to operate the business before and after the implementation. This metric demonstrates the cost savings or efficiencies gained through automation.
+
+- *Net Promoter Score (NPS) for the Admin Team*: Assess the satisfaction and loyalty of the admin team using the Net Promoter Score. This metric provides feedback on their experience with the automation platform, reflecting their perception of its value and impact.
