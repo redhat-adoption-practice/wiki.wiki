@@ -1,5 +1,3 @@
-= Automation Metrics and Business Value
-
 It is essential to identify, baseline, measure, and report on key metrics to validate the return on investment resulting from the successful implementation of a modern automation platform. These metrics can be tracked and presented on a management dashboard, providing valuable insights for decision-making.
 
 The suggested metrics for evaluating the effectiveness of the automation platform implementation include the following:
