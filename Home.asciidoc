@@ -2,6 +2,8 @@ image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/Logo-HC
 
 == Red Hat Hybrid Cloud Ansible Adoption Practice Wiki!
 
+The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive experience through numerous customer engagements. We've compiled valuable insights, tips, tricks, and technical notes. This resource is continually updated and reviewed, offering a wealth of best practices, recommendations, and specific examples across various domains.
+
 - https://github.com/redhat-adoption-practice/wiki/wiki/Automation-Metrics-and-Business-Value[Automation Metrics and Business Value]
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/Avoid-Code-Repetition[Avoid Code Repetition]
