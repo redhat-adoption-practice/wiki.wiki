@@ -1,4 +1,4 @@
-= Commands should not change things if nothing needs to be done
+Commands should not change things if nothing needs to be done.
 
 When defining tasks that will not apply any change to systems, i.e., `Collecting data` using the `changed_when` conditional will allow you to determine based on the return code whether a change should be reported in Ansible statistics whether a handler should be triggered or not. 
 
