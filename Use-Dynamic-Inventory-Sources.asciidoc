@@ -1,5 +1,3 @@
-== Use Dynamic Inventory Sources
-
 image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/dynamic.png["dynamic",300,300,float="right",role="center"]
 
 Using dynamic inventory sources allows Ansible to dynamically fetch inventory information from external sources, such as cloud providers, configuration management databases, or custom scripts.
