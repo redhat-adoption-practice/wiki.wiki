@@ -1,5 +1,3 @@
-= Use GitOps with Ansible
-
 image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/gitops.png["GitOps"]
 
 Implementing GitOps with Ansible brings numerous benefits to managing and deploying Ansible automation workflows. GitOps leverages the version control capabilities of Git to streamline the deployment process and promote infrastructure-as-code practices. Recommended practices:
