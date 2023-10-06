@@ -3,11 +3,48 @@ Use variables to abstract and parameterize your playbook. Additionally, utilize 
 .nginx.yml playbook
 [source,yaml]
 ----
-include::code/playbook-recommended-practices/nginx.yml[]
+---
+- name: Configure Nginx
+  hosts: webservers
+  vars:
+    server_name: example.com
+  tasks:
+    - name: Create Nginx Configuration
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
 ----
 
 .nginx.conf jinja template
 [source,jinja]
 ----
-include::code/playbook-recommended-practices/nginx.conf.j2[]
+# nginx.conf.j2
+
+user nginx;
+worker_processes auto;
+error_log /var/log/nginx/error.log;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    access_log /var/log/nginx/access.log main;
+    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;
+
+    server {
+        listen 80;
+        server_name {{ server_name }};
+
+        location / {
+            root /var/www/html;
+            index index.html;
+        }
+    }
+}
 ----
