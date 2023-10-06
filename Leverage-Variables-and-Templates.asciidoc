@@ -1,0 +1,13 @@
+Use variables to abstract and parameterize your playbook. Additionally, utilize templates to generate configuration files based on these variables dynamically.
+
+.nginx.yml playbook
+[source,yaml]
+----
+include::code/playbook-recommended-practices/nginx.yml[]
+----
+
+.nginx.conf jinja template
+[source,jinja]
+----
+include::code/playbook-recommended-practices/nginx.conf.j2[]
+----
