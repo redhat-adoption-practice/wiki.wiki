@@ -1,5 +1,3 @@
-== Avoid code repetition by using Jinja2
-
 Whenever you find yourself creating multiple similar tasks like: 
 
 [source,yaml]
