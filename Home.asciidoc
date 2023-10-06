@@ -32,6 +32,24 @@ The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive exp
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/Use-of-Shell-and-Command-Modules[Use of Shell and Command Modules]
 
+- https://github.com/redhat-adoption-practice/wiki/wiki/Name-Your-Playbooks[Name Your Playbooks]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Use-Descriptive-Task-and-Role-Names[Use Descriptive Task and Role Names]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Separate-Top%E2%80%90Level-Playbooks-by-Role[Separate Top‐Level Playbooks by Role]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Follow-the-Modular-Approach[Follow the Modular Approach]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Leverage-Variables-and-Templates[Leverage Variables and Templates]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Employ-Idempotent-Tasks[Employ Idempotent Tasks]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Use-Tags-for-Task-Grouping[Use Tags for Task Grouping]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Implement-Error-Handling[Implement Error Handling]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Test-and-Validate-Your-Playbooks[Test and Validate Your Playbooks]
+
 === On Inventory Management:
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/Use-Dynamic-Inventory-Sources[Use Dynamic Inventory Sources]
