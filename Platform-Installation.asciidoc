@@ -7,7 +7,7 @@ You have two paths for deploying AAP 2.4.
 
 If going with option 2, here is the basic architecture of an AAP 2.4 environment.
 
-image::aap-ref-arch.png[]
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/aap-ref-arch.png[]
 
 == Using on Prem VMWare Environment 
 The main components of an AAP 2.4 platform are:
