@@ -1,0 +1,141 @@
+= Deploy Ansible Automation Platform
+
+You have two paths for deploying AAP 2.4. 
+
+1. Deploying the AAP 2.4 Operator for Openshift Container Platform.
+2. Deploy multiple VMs on their on prem VMWare environment, and use the setup.sh script to install AAP. 
+
+If going with option 2, here is the basic architecture of an AAP 2.4 environment.
+
+image::aap-ref-arch.png[]
+
+== Using on Prem VMWare Environment 
+The main components of an AAP 2.4 platform are:
+
+Ansible automation hub
+
+Private automation hub
+
+High availability automation hub
+
+Event-Driven Ansible controller
+
+Automation mesh
+
+Automation execution environments
+
+Ansible Galaxy
+
+Automation content navigator
+
+== Requirements for deploying AAP 2.4
+
+The detailed requirements for deploying can be found at the link:https://access.redhat.com/documentation/en-us/red_hat_ansible_automation_platform/2.4/html/red_hat_ansible_automation_platform_planning_guide/platform-system-requirements[Platform Requirements] and link:https://access.redhat.com/documentation/en-us/red_hat_ansible_automation_platform/2.4/html/red_hat_ansible_automation_platform_planning_guide/ref-network-ports-protocols_planning[Network Requirements].
+
+You must attach the subscription for AAP for all nodes, before attempting to install. This way you will only access the needed requirements for each node. 
+
+Download the AAP installer from link:https://access.redhat.com/downloads/content/480/ver=2.4/rhel---9/2.4/x86_64/product-software[Red Hat], or install from link:https://access.redhat.com/documentation/en-us/red_hat_ansible_automation_platform/2.4/html/red_hat_ansible_automation_platform_planning_guide/choosing_and_obtaining_a_red_hat_ansible_automation_platform_installer[RPM]. 
+
+The link:https://access.redhat.com/documentation/en-us/red_hat_ansible_automation_platform/2.4/html/red_hat_ansible_automation_platform_planning_guide/about_the_installer_inventory_file[inventory] file for the installation must be setup to proceed. The location of the inventory.ini file is dependant on the installer you used. Below is an example inventory file:
+
+[source,bash]
+----
+[automationcontroller]
+host1.example.com
+host2.example.com
+Host4.example.com
+
+[automationhub]
+host3.example.com
+
+[database]
+Host5.example.com
+
+[all:vars]
+admin_password='<password>'
+
+pg_host=''
+pg_port=''
+
+pg_database='awx'
+pg_username='awx'
+pg_password='<password>'
+
+registry_url='registry.redhat.io'
+registry_username='<registry username>'
+registry_password='<registry password>'
+----
+
+== Notes for installing:
+
+Databases
+
+When using an external database, ensure the [database] sections of your inventory file are properly set up.
+To improve performance, do not colocate the database and the automation controller on the same server.
+Automation hub
+
+If there is an [automationhub] group, you must include the variables automationhub_pg_host and automationhub_pg_port.
+Add Ansible automation hub information in the [automationhub] group.
+Do not install Ansible automation hub and automation controller on the same node.
+Provide a reachable IP address or fully qualified domain name (FQDN) for the [automationhub] and [automationcontroller] hosts to ensure that users can synchronize and install content from Ansible automation hub and automation controller from a different node. Do not use localhost.
+Private automation hub
+
+Do not install private automation hub and automation controller on the same node.
+You can use the same PostgreSQL (database) instance, but they must use a different (database) name.
+If you install private automation hub from an internal address, and have a certificate which only encompasses the external address, it can result in an installation you cannot use as a container registry without certificate issues.=
+
+Automation controller
+
+Automation controller does not configure replication or failover for the database that it uses.
+automation controller works with any replication that you have.
+Clustered installations
+
+When upgrading an existing cluster, you can also reconfigure your cluster to omit existing instances or instance groups. Omitting the instance or the instance group from the inventory file is not enough to remove them from the cluster. In addition to omitting instances or instance groups from the inventory file, you must also deprovision instances or instance groups before starting the upgrade. See Deprovisioning nodes or groups. Otherwise, omitted instances or instance groups continue to communicate with the cluster, which can cause issues with automation controller services during the upgrade.
+If you are creating a clustered installation setup, you must replace [localhost] with the hostname or IP address of all instances. Installers for automation controller and automation hub do not accept [localhost] All nodes and instances must be able to reach any others by using this hostname or address. You cannot use the localhost ansible_connection=local on one of the nodes. Use the same format for the host names of all the nodes.
+
+== Understanding installation scenarios:
+
+For more complex scenarios, including having the database separate from the rest of your AAP installtion, plese review this link:https://access.redhat.com/documentation/en-us/red_hat_ansible_automation_platform/2.4/html/red_hat_ansible_automation_platform_planning_guide/supported-installation-scenarios_planning[information] .
+
+= Migrate Automation Artifacts
+
+== Migrate Legacy Ansible Automation Artifacts to {aap}
+
+Consider the following points to ensure a smooth migration of your Core Ansible playbooks or any old versions of Ansible Tower automation content from other platforms to {aap}:
+
+- *Compatibility with Ansible Engine*: Ensure your Ansible Playbooks are compatible with version 2.9.10 or higher, ensuring that your playbooks can be used within a compatibility execution environment, which is required for seamless integration with AAP.
+- *Utilize Ansible Collections*: While not mandatory, it is highly recommended to structure your Ansible content in playbooks using Ansible Collections. Ansible Collections provide a modular and organized approach to managing and sharing Ansible content, making it easier to maintain and reuse automation components across different projects.
+- *Use Fully Qualified Collection Name (FQCN)*: Though not mandatory, utilizing Fully Qualified Collection Names (FQCN) in your Ansible content is recommended. FQCN provides a more explicit and precise way of referencing collections, ensuring clarity and avoiding potential conflicts helping maintain the integrity and consistency of your automation content.
+- *Update references to localhost*: Modify your Ansible Playbooks to address any references to localhost appropriately. Using execution environments, the term "localhost" refers to the pod rather than the underlying host, as previously interpreted. Updating these references ensures your playbooks function correctly within the execution environment infrastructure.
+
+== Port Python Virtual Environments to Execution Environments.
+
+To seamlessly transition your custom virtual environments to execution environments within {aap}, you can follow the steps outlined below:
+
+- *List current custom virtual environments*: Use the `awx-manage list_custom_venvs` command to obtain a list of all existing custom virtual environments and their respective paths. This command provides an overview of the virtual environments currently in use.
+- *View dependencies of a specific virtual environment*: To identify the resources that rely on a particular virtual environment, utilize the `awx-manage custom_venv_associations /path/to/the/venv/` command. Replace "/path/to/the/venv/" with the actual path of the virtual environment you want to examine. This command helps you understand the dependencies associated with the virtual environment.
+- *Export the custom virtual environment*: To migrate a specific custom virtual environment to an execution environment, use the `awx-manage export_custom_venv /path/to/the/venv/` command. This command exports the virtual environment into a format that can be later used for migration. The resulting output resembles the output obtained from executing a `pip freeze` command, listing all the installed packages and their versions.
+- *Create an execution environment definition file*: With the output from the previous step (pip freeze data), you can now create a definition file that describes the packages and versions needed for the execution environment. This definition file can spin up a new execution environment using ansible-builder. Both normal users and administrators can utilize ansible-builder to create execution environments with the necessary dependencies.
+
+== Refactor Other Platforms Automation Artifacts to {aap}
+
+Refactoring other platforms automation artifacts to {aap} involves transforming and adapting the existing automation workflows, playbooks, and configurations from other tools like DCA, Puppet, Chef, Saltstack, Shell Scripts, etc. into Ansible-compatible formats. 
+
+Here are the steps to refactor other platform artifacts to the Ansible Automation Platform:
+
+- *Evaluate Existing Artifacts*: Analyze the existing DCA automation artifacts, workflows, and configurations. Understand their structure, dependencies, and functionalities.
+- *Identify Ansible Equivalents*: Identify the equivalent Ansible components for each DCA artifact involving mapping DCA workflows to Ansible playbooks, translating DCA configurations to Ansible variables, and aligning DCA tasks with Ansible modules.
+- *Convert Workflows to Playbooks*: Refactor DCA workflows into Ansible playbooks. Break down the workflow steps and convert them into Ansible tasks. Utilize Ansible's modular approach to define each step as a separate task.
+- *Adapt Configurations*: Modify and adapt the DCA configurations to Ansible variables. Ensure compatibility and consistency between the configuration values used in DCA and the corresponding Ansible variables.
+- *Utilize Ansible Modules*: Replace DCA-specific actions and tasks with appropriate Ansible modules. Leverage the extensive library of Ansible modules to perform various operations, such as package installations, file manipulations, and service management.
+- *Test and Validate*: Thoroughly test the refactored artifacts in the Ansible Automation Platform. Verify that the converted playbooks and configurations produce the desired outcomes and achieve the same results as the original DCA artifacts.
+- *Modify Dependencies and Integrations*: Adjust any integrations or dependencies specific to DCA to align with the Ansible Automation Platform, involving modifying API calls, connection configurations, or data exchange mechanisms.
+- *Update Documentation*: Update the documentation to reflect the refactored artifacts in the Ansible Automation Platform. Ensure that all relevant information, such as usage instructions and configuration details, is accurate and current.
+- *Gradual Transition and Validation*: Implement a gradual transition plan, gradually replacing DCA artifacts with the refactored Ansible artifacts. Validate the functionality and reliability of the refactored artifacts in the real-world environment.
+- *Iterate and Improve*: Continuously iterate and improve the refactored Ansible artifacts based on feedback and lessons learned.
+- *Retain valuable automation content*: Identify automation content that is actively used and brings value to your organization's workflows. This content should be refactored to the new automation platform.
+- *Refactor outdated or inefficient automation content*: Review automation content that may be outdated, inefficient, or in need of improvement. Identify opportunities for refactoring or optimization to align with best practices, new platform features, or evolving requirements.
+- *Retire unused or obsolete automation content*: Identify automation content that is no longer in use or no longer serves a purpose in your organization's workflows.
+
+Consider factors such as functionality, usage patterns, relevance, and performance.
+
