@@ -1,0 +1,133 @@
+= Ansible Content Creation Setup Guide
+
+Red Hat recommends setting up an Ansible Content Creation Environment by following the steps in our official documentation and the following outline in this report.
+
+https://access.redhat.com/documentation/en-us/red_hat_ansible_automation_platform/2.4/html/red_hat_ansible_automation_platform_creator_guide/index
+
+This milestone will provide a consistent space for System Engineers, Architects, Developers, and any allowed user that creates Ansible Content to develop, test, and ultimately share that content with other teams. 
+
+It also provides a central place for Ansible tools to be installed and kept up-to-date for use in creating Ansible Content and another entry point for gap-fill automation.
+
+The space can serve as both a development area for Ansible Content and give administrators an area to manage the Ansible Automation Platform.
+
+* Platform owners can manage AAP component configuration and administration more easily  
+* Platform engineers can create roles faster
+* Application developers can develop modules more efficiently 
+
+== Step 1: Set up a Bastion Server or Open Code Server
+
+. Choose a server to act as your bastion or open code server. This server should have Ansible installed and be accessible to all content creators.
+. Ensure that all content creators have SSH access to the server. This typically involves distributing SSH keys or setting up a VPN.
+
+== Step 2: Install Red Hat Ansible Tools
+
+On the designated server, install the necessary tools:
+
+[source, shell]
+----
+# Attach the Red Hat Ansible Automation Platform SKU 
+subscription-manager attach --pool=<sku-pool-id>
+
+# Install ansible-navigator
+dnf install --enablerepo=ansible-automation-platform-2.4-for-rhel-9-x86_64-rpms ansible-builder
+
+# Install ansible-builder
+dnf install --enablerepo=ansible-automation-platform-2.4-for-rhel-9-x86_64-rpms ansible-builder
+----
+
+== Step 3: Create a Git Repository for Your Project
+
+Create a git repository for your project:
+
+[source, shell]
+----
+git init my_ansible_project
+cd my_ansible_project
+----
+
+== Step 4: Set Up Directory Structure
+
+Set up a basic directory structure for your Ansible project. You might use the following as a starting point:
+
+[source, shell]
+----
+mkdir -p group_vars host_vars roles tasks
+----
+
+== Step 5: Inventory Management
+
+Create an inventory file (e.g., `inventory.yml`) to define your hosts:
+
+[source, shell]
+----
+nano inventory.yml
+----
+
+And add the details of your hosts:
+
+[source, yaml]
+----
+all:
+  hosts:
+    server1:
+      ansible_host: 192.168.1.1
+----
+
+== Step 6: Group Variables
+
+Create group variable files to define variables for groups of hosts:
+
+[source, shell]
+----
+nano group_vars/all.yml
+----
+
+And add your group variables, for example:
+
+[source, yaml]
+----
+ansible_ssh_user: your_ssh_user
+----
+
+== Step 7: Create a Role
+
+Create a role using the `ansible-galaxy` command:
+
+[source, shell]
+----
+ansible-galaxy init my_role
+----
+
+This creates a role directory structure where you can define tasks, handlers, defaults, and variables.
+
+== Step 8: Create a Playbook
+
+Create a playbook (e.g., `main.yml`) to define your automation tasks:
+
+[source, shell]
+----
+nano main.yml
+----
+
+And add the details of your playbook:
+
+[source, yaml]
+----
+---
+- name: My Ansible Playbook
+  hosts: all
+  roles:
+    - my_role
+----
+
+== Step 9: Version Control
+
+Ensure you version control your project using Git:
+
+[source, shell]
+----
+git add .
+git commit -m "Initial commit"
+----
+
+You now have a basic setup for Ansible content creation. From here, content creators can clone the git repository, create branches for their features, and begin working on Ansible roles and playbooks.
