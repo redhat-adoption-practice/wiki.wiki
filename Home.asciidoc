@@ -73,3 +73,9 @@ The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive exp
 === On Platform installation
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/Platform-Installation[Platform Installation]
+
+=== On Platform Sizing
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Hardware-Requirements[Hardware Requirements]
+- https://github.com/redhat-adoption-practice/wiki/wiki/Estimate-Resource-Consumption-Performance[Estimate Resource Consumption and Performance]
+

@@ -1,0 +1,48 @@
+Use this information to plan your Red Hat Ansible Automation Platform installations and design automation mesh topologies that fit your use case.
+
+.Base system
+[%header,cols="2,3,6",stripes=even]
+|===
+^| Requirement	^| Required	^| Notes
+| Subscription 2+| Valid Red Hat Ansible Automation Platform
+| OS | Red Hat Enterprise Linux 8.4 or later 64-bit (x86) | Red Hat Ansible Automation Platform is also supported on OpenShift; see Deploying the Red Hat Ansible Automation Platform operator on OpenShift Container Platform for more information.
+| Ansible | version 2.3 required | If Ansible is not already on the system, the setup playbook will install Ansible-core 2.14.
+| Python 2+| 3.8 or later
+| Browser 2+| A currently supported version of Mozilla Firefox or Google Chrome
+| Database 2+| PostgreSQL version 13
+|===
+
+Each one of the components will have the following minimal requirements.
+
+[%header,cols="2,6",stripes=even]
+|===
+2+^h| Control, Execution, Hybrid, and Hop nodes
+^h| Requirement ^h| Minimal Value
+^s| Memory ^| 16 GB
+^s| CPUs ^| 4
+^s| Storage a|
+- 40 GB minimum with at least 20 GB available under /var/lib/awx
+- Storage volume must be rated for a minimum baseline of 1500 IOPS
+- Projects are stored on control and hybrid nodes, and for the duration of jobs, they are also stored on execution nodes. If the cluster has many large projects, consider doubling the GB in /var/lib/awx/projects to avoid disk space errors
+|===
+
+[%header,cols="2,6",stripes=even]
+|===
+2+^h| Database Node
+^h| Requirement ^h| Minimal Value
+^s| Memory ^| 16 GB
+^s| CPUs ^| 4
+^s| Storage ^| 150 GB
+|===
+
+[%header,cols="2,6",stripes=even]
+|===
+2+^h| Private Automation HUB
+^h| Requirement ^h| Minimal Value
+^s| Memory ^| 8 GB
+^s| CPUs ^| 2
+^s| Storage ^| 60 GB
+|===
+
+You can leverage the Ansible Automation Platform Upgrade Assistant to facilitate the upgrade process. The Ansible Automation Platform Upgrade Assistant, available at https://access.redhat.com/labsinfo/aapua, provides valuable guidance during the upgrade journey. It offers a comprehensive set of tools, resources, and documentation to ensure a smooth and successful upgrade experience. By utilizing the Ansible Automation Platform Upgrade Assistant, you can simplify the upgrade process, mitigate potential risks, and access the necessary support to maximize the benefits of upgrading to the latest version of Ansible Automation Platform.
+
