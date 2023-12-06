@@ -1,0 +1,147 @@
+= Ansible Project Layout
+
+To organize an Ansible project that encompasses a diverse set of components such as infrastructure, network, and storage, it's important to maintain a layout that is both intuitive and scalable. Structuring your project to clarify the separation of concerns and ensure that different teams can work simultaneously with minimal friction is key.
+
+Here's an example layout that incorporates different sources like infrastructure, network, storage, etc., offering clearer separation and manageability:
+
+.Ansible Project Layout
+[source,yaml]
+----
+.
+├── ansible.cfg                   # Global ansible configuration
+├── inventories/                  # Separate inventory files for different environments or purposes
+│   ├── production/               # Production environment
+│   │   ├── hosts                 # Inventory file for production servers (can be dynamic)
+│   │   ├── group_vars/
+│   │   └── host_vars/
+│   └── staging/                  # Staging environment
+│       ├── hosts                 # Inventory file for staging environment
+│       ├── group_vars/
+│       └── host_vars/
+├── library/                      # Custom modules
+├── module_utils/                 # Custom module utilities
+├── filter_plugins/               # Custom filter plugins
+├── roles/                        # Roles for different components
+│   ├── common/                   # Common base configuration for all systems
+│   ├── infrastructure/           # Roles specific to infrastructure provisioning
+│   │   ├── compute/
+│   │   ├── networking/
+│   │   └── storage/
+│   ├── network/                  # Roles specific to network configuration|
+│   │   ├── firewall/
+│   │   └── edge/
+│   ├── storage/                  # Roles specific to storage configuration
+│   │   ├── on-prem/
+│   │   └── vmware/
+│   ├── monitoring/               # Monitoring and alerting
+│   └── apps/                     # Application-specific roles
+│       ├── webtier/
+│       ├── dbservers/
+│       └── foo-app/
+├── playbooks/                    # Playbooks are organized by purpose or environment
+│   ├── site.yml                  # Master playbook that includes others
+│   ├── infrastructure.yml        # Playbook for infrastructure setup
+│   ├── network.yml               # Playbook for network setup
+│   ├── storage.yml               # Playbook for storage setup
+│   └── apps/                     # Application or service-specific playbooks
+│       ├── webservers.yml
+│       └── dbservers.yml
+└── README.md                     # Project documentation
+
+----
+
+Key points:
+
+* *Roles Organized by Functionality:* The `roles/` directory is organized to include subdirectories for different areas such as `infrastructure/`, `network/`, and `storage/`. This makes it clear where to find roles for each function and allows teams to work in parallel more easily.
+
+* *Infrastructure as Code (IaC):* By separating infrastructure provisioning into its own section (`roles/infrastructure/` and `playbooks/infrastructure.yml`), it aligns with IaC principles, allowing infrastructure changes to be *versioned*, *reviewed*, and *applied* consistently.
+
+* *Flexibility Additional Configurations:* Having specific directories and playbooks for `network/`, `storage/`, and additional configurations allows for specialized configurations and encourages reusability across different environments or projects.
+
+* *Application or Service-specific Playbooks:* Under `playbooks/apps/`, there are separate playbooks for application tiers or services (like web servers and database servers). This segregation supports specific deployment strategies or configurations for different applications.
+
+* *Scalability:* This layout helps you to scale with the project. Additional `roles`, `playbooks`, or `environments` can be added following the established patterns without disrupting existing structures.
+
+* *Enhanced Collaboration:* Clear project structure facilitates better collaboration among different teams (like infrastructure, network, and application development teams), allowing them to find, understand, and modify the parts of the project relevant to them more efficiently.
+
+== Implementing Ansible Collections
+
+Once your organization reaches a certain level of maturity, transitioning to *Ansible Collections* becomes a strategic move. To gauge your organization's readiness for this transition, consider the following factors:
+
+* *Established Ansible Adoption:* Your organization has already embraced Ansible as its automation tool, demonstrating proficiency in writing playbooks, managing roles, and automating tasks using Ansible's core functionalities. This foundational knowledge serves as a strong base for transitioning to Ansible Collections.
+
+* *Complexity of Automation Tasks:* Your organization is tackling increasingly complex automation challenges, such as managing diverse infrastructure environments, integrating with multiple technologies, or automating end-to-end workflows spanning different domains. Ansible Collections offer a structured approach to managing this complexity and scaling automation efforts effectively.
+
+* *Desire for Modularity and Reusability:* Recognizing the need for modular, reusable automation content that can be shared across teams and projects, your organization sees the value in Ansible Collections. Collections provide a framework for encapsulating and sharing roles, plugins, and other content, fostering collaboration, standardization, and consistency in automation practices.
+
+* *Dependency Management Challenges:* Your organization faces difficulties in managing dependencies, versioning, and compatibility issues in its Ansible playbooks and roles. Ansible Collections offer improved dependency management capabilities, enabling organizations to track and manage dependencies more effectively while ensuring consistency and reliability in automation workflows.
+
+* *Skills and Training Readiness:* Your organization boasts a team of automation engineers, sysadmins, or DevOps practitioners who are proficient in Ansible and eager to learn new concepts and practices associated with Ansible Collections. Providing adequate training and support for team members is essential for successful adoption and utilization of Ansible Collections.
+
+* *Alignment with Organizational Goals:* The adoption of Ansible Collections aligns seamlessly with your organization's strategic goals and objectives, such as improving operational efficiency, enhancing agility, reducing time-to-market, or achieving compliance and security requirements. Demonstrating how Ansible Collections can contribute to achieving these goals is crucial for gaining buy-in and support from stakeholders.
+
+* *Readiness for Change Management:* Your organization has a robust change management process in place to facilitate the adoption of new tools, practices, and methodologies. Transitioning to Ansible Collections requires adjustments to existing workflows, processes, and toolchains, so having a structured approach to change management can help minimize disruptions and ensure a smooth transition.
+
+Assessing these factors enables organizations to determine their readiness to start using Ansible Collections and plan their adoption strategy accordingly. By evaluating their current state, identifying areas for improvement, and aligning with organizational goals, organizations can leverage Ansible Collections to drive automation excellence and achieve their desired outcomes.
+
+An example layout to implement Ansible Collections can be:
+
+.Ansible Collections Project Layout
+[source,yaml]
+----
+.
+├── ansible.cfg                      # Global ansible configuration
+├── inventories/                     # Inventory files for different environments
+│   ├── production/
+│   │   ├── hosts
+│   │   ├── group_vars/
+│   │   └── host_vars/
+│   └── staging/
+│       ├── hosts
+│       ├── group_vars/
+│       └── host_vars/
+├── requirements.yml                 # File to list collection dependencies
+└── collections/
+    └── ansible_collections/        # Namespace directory for collections
+        └── company/                # Your company's namespace
+            ├── common/              # Common collection
+            │   ├── roles/
+            │   ├── plugins/
+            │   ├── module_utils/
+            │   └── docs/
+            ├── infrastructure/      # Infrastructure collection
+            │   ├── roles/
+            │   │   ├── compute/
+            │   │   ├── networking/
+            │   │   └── storage/
+            │   ├── plugins/
+            │   ├── module_utils/
+            │   └── docs/
+            ├── network/             # Network collection
+            │   ├── roles/
+            │   │   ├── firewall/
+            │   │   └── edge/
+            │   ├── plugins/
+            │   ├── module_utils/
+            │   └── docs/
+            ├── storage/             # Storage collection
+            │   ├── roles/
+            │   │   ├── on-prem/
+            │   │   └── vmware/
+            │   ├── plugins/
+            │   ├── module_utils/
+            │   └── docs/
+            ├── monitoring/          # Monitoring collection
+            │   ├── roles/
+            │   ├── plugins/
+            │   ├── module_utils/
+            │   └── docs/
+            └── apps/                # Apps collection
+                ├── roles/
+                │   ├── webtier/
+                │   ├── dbservers/
+                │   └── foo-app/
+                ├── plugins/
+                ├── module_utils/
+                └── docs/
+----
