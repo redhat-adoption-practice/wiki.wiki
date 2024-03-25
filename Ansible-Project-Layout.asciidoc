@@ -1,5 +1,3 @@
-= Ansible Project Layout
-
 To organize an Ansible project that encompasses a diverse set of components such as infrastructure, network, and storage, it's important to maintain a layout that is both intuitive and scalable. Structuring your project to clarify the separation of concerns and ensure that different teams can work simultaneously with minimal friction is key.
 
 Here's an example layout that incorporates different sources like infrastructure, network, storage, etc., offering clearer separation and manageability:

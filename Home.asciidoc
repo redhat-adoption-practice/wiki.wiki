@@ -64,6 +64,8 @@ The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive exp
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/Use-the-Ansible-Linter[Use the Ansible Linter]
 
+- https://github.com/redhat-adoption-practice/wiki/wiki/Ansible-Project-Layout[Ansible Project Layout]
+
 === On Ansible Integrations:
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/ServiceNow-Integration[ServiceNow Integration]
@@ -78,7 +80,3 @@ The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive exp
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/Hardware-Requirements[Hardware Requirements]
 - https://github.com/redhat-adoption-practice/wiki/wiki/Estimate-Resource-Consumption-Performance[Estimate Resource Consumption and Performance]
-
-- xref:Estimate-Resource-Consumption-Performance.asciidoc[Estimate Resource Consumption and Performance].
-
-- xref:Ansible-Project-Layout.asciidoc[Ansible Project Layout].
