@@ -1,0 +1,1 @@
+mimage::https://github.com/redhat-adoption-practice/wiki/blob/main/images/ansible-lighspped-logo.png["Ansible Lightspeed",300,300,float="left",role="center"]
