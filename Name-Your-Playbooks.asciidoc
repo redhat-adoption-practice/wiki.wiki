@@ -5,9 +5,9 @@ It is recommended to describe the playbook. This name is shown when the playbook
 ----
 ---
 # file: site.yml
-- name: Configure a WordPress Site <1>
+- name: Configure a WordPress Site                                      <1>
 
 - ansible.builtin.import_playbook: webservers.yml
 - ansible.builtin.import_playbook: dbservers.yml
 ----
-<1> Playbook Name
+<1> The playbook is named "Configure a Wordpress Site" to clearly indicate its purpose.
