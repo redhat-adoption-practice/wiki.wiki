@@ -5,8 +5,9 @@ It is recommended to describe the playbook. This name is shown when the playbook
 ----
 ---
 # file: site.yml
-- name: Configure a WordPress Site
+- name: Configure a WordPress Site <1>
 
 - import_playbook: webservers.yml
 - import_playbook: dbservers.yml
 ----
+<1> Playbook Name
