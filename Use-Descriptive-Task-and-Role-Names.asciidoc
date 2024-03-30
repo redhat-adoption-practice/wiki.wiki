@@ -3,14 +3,22 @@ Use clear and descriptive names to make your playbook tasks and roles easily und
 .apache.yml playbook
 [source,yaml]
 ----
----
-- name: Install Apache Web Server <1>
+- name: Configure Web Servers                                           <1>
   hosts: webservers
   tasks:
-  - name: Install Apache <2>
-    ansible.builtin.yum:
-      name: httpd
-      state: present
+    - name: Ensure Apache service is installed and running              <2>
+      ansible.builtin.package:
+        name: apache2
+        state: present
+      become: true
+
+    - name: Ensure Apache service is enabled                            <3>
+      ansible.builtin.service:
+        name: apache2
+        enabled: true
+        state: started
+      become: true
 ----
-<1> Descriptive name for the playbook
-<2> Descriptive name for the task
+<1> Playbook to configure web servers. Describes the purpose of the playbook.
+<2> Task to ensure Apache service is installed and running. Describes the purpose of the task.
+<3> Task to ensure Apache service is enabled. Describes the purpose of the task.
