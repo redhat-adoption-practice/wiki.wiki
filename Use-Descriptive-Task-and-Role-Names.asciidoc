@@ -4,11 +4,13 @@ Use clear and descriptive names to make your playbook tasks and roles easily und
 [source,yaml]
 ----
 ---
-- name: Install Apache Web Server
+- name: Install Apache Web Server <1>
   hosts: webservers
   tasks:
-  - name: Install Apache
+  - name: Install Apache <2>
     ansible.builtin.yum:
       name: httpd
       state: present
 ----
+<1> Descriptive name for the playbook
+<2> Descriptive name for the task
