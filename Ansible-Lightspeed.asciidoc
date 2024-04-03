@@ -2,10 +2,10 @@ Ansible Lightspeed represents a groundbreaking advancement in the world of autom
 
 In this section, we'll explore the key resources to start using Ansible Lightspeed to streamline your automation workflows, and discover how it empowers users to achieve new levels of efficiency and agility in their IT environments.
 
-== Workshops
+== Resources
 
-| Course | Platform | Estimated time
+| Resource | Platform | Estimated time
 |===
-| Intro to Ansible Ligthspeed with IBM watsonx Code Assistant[https://play.instruqt.com/redhat/invite/h6pld7jihyui] | Instrucqt | 60 mins
-
+| Intro to Ansible Ligthspeed with IBM watsonx Code Assistant[https://play.instruqt.com/redhat/invite/h6pld7jihyui] | Instrucqt | 75 mins
+| Ansible Ligthspeed Demos[https://github.com/ansible/ansible-lightspeed-demos] | GitHub | 120 mins
 |===
