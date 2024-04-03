@@ -4,9 +4,15 @@ In this section, we'll explore the key resources to start using Ansible Lightspe
 
 == Resources
 
+
 [%header,cols="^.^50,^.^35,^.^15",width="100%",stripes=even]
 | Resource | Platform | Estimated time
 |===
-| Intro to Ansible Ligthspeed with IBM watsonx Code Assistant[https://play.instruqt.com/redhat/invite/h6pld7jihyui] | Instrucqt | 75 mins
-| Ansible Ligthspeed Demos[https://github.com/ansible/ansible-lightspeed-demos] | GitHub | 120 mins
+| https://play.instruqt.com/redhat/invite/h6pld7jihyui[Intro to Ansible Ligthspeed with IBM watsonx Code Assistant]
+| Instrucqt
+| 75 mins
+
+| https://github.com/ansible/ansible-lightspeed-demos[Ansible Ligthspeed Demos Repository]
+| GitHub
+| 120 mins
 |===
