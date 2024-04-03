@@ -4,6 +4,8 @@ In this section, we'll explore the key resources to start using Ansible Lightspe
 
 == Resources
 
+[%header,cols="^.^50,^.^35,^.^15",width="100%",stripes=even]
+.Ansible Lightspeed Resources.
 | Resource | Platform | Estimated time
 |===
 | Intro to Ansible Ligthspeed with IBM watsonx Code Assistant[https://play.instruqt.com/redhat/invite/h6pld7jihyui] | Instrucqt | 75 mins
