@@ -1,0 +1,11 @@
+Ansible Lightspeed represents a groundbreaking advancement in the world of automation, revolutionizing the way Ansible content is created and managed. Powered by cutting-edge generative AI technology powered by IBM watsonx Code Assistant, Ansible Lightspeed provides users with intelligent suggestions and recommendations as they write Ansible playbooks, roles, and tasks.
+
+In this section, we'll explore the key resources to start using Ansible Lightspeed to streamline your automation workflows, and discover how it empowers users to achieve new levels of efficiency and agility in their IT environments.
+
+== Workshops
+
+| Course | Platform | Estimated time
+|===
+| Intro to Ansible Ligthspeed with IBM watsonx Code Assistant[https://play.instruqt.com/redhat/invite/h6pld7jihyui] | Instrucqt | 60 mins
+
+|===
