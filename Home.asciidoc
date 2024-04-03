@@ -64,13 +64,21 @@ The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive exp
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/Use-the-Ansible-Linter[Use the Ansible Linter]
 
+- https://github.com/redhat-adoption-practice/wiki/wiki/Ansible-DevSpaces[Ansible DevSpaces]
+
 - https://github.com/redhat-adoption-practice/wiki/wiki/Ansible-Project-Layout[Ansible Project Layout]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Ansible-Lightspeed[Ansible Lightspeed]
 
 === On Ansible Integrations:
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/ServiceNow-Integration[ServiceNow Integration]
 
 - https://github.com/redhat-adoption-practice/wiki/wiki/Use-GitOps-with-Ansible[Use GitOps with Ansible]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/Event-Driven-Ansible[Event-Driven Ansible]
+
+- https://github.com/redhat-adoption-practice/wiki/wiki/RHEL-In-Place-Upgrade[RHEL In-Place Upgrade]
 
 === On Platform installation
 

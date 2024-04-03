@@ -1,14 +1,14 @@
 Use Fully Qualified Collection Names (FQCN) for builtin module actions.
 
-If your playbook uses both the collections keyword and one or more roles, the roles do not inherit the collections set by the playbook. This is one of the reasons we recommend you always use FQCN. 
+If your playbook uses both the collections keyword and one or more roles, the roles do not inherit the collections set by the playbook. This is one of the reasons we recommend you always use FQCN.
 
-The collections keyword merely creates an ordered ‘search path’ for non-namespaced plugins and role references. It does not install content or change Ansible’s behavior around loading plugins or roles. Note that an FQCN is still required for non-action or module plugins (for example, lookups, filters, and tests).
+The collections keyword merely creates an ordered ‘search path' for non-namespaced plugins and role references. It does not install content or change Ansible's behavior around loading plugins or roles. Note that an FQCN is still required for non-action or module plugins (for example, lookups, filters, and tests).
 
 When using the collections keyword, it is not necessary to add ansible.builtin as part of the search list. When left omitted, the following content is available by default:
 
 - Standard ansible modules and plugins available through ansible-base/ansible-core
 - Support for older 3rd party plugin paths
 
-In general, it is preferable to use a module or plugin’s FQCN over the collections keyword and the short name for all content in ansible-core
+In general, it is preferable to use a module or plugin's FQCN over the collections keyword and the short name for all content in ansible-core
 
 https://www.redhat.com/sysadmin/ansible-lint[Find mistakes in your playbooks with Ansible Lint]
