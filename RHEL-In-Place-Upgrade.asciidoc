@@ -1,0 +1,20 @@
+The Red Hat Enterprise Linux (RHEL) In-Place Upgrade presents a streamlined approach to transitioning from one major RHEL version to another without the need for a full reinstallation. This upgrade process ensures continuity of services while incorporating the latest features, security updates, and performance enhancements offered by newer RHEL releases.
+
+In this section, we'll explore the key resources to start using RHEL In-Place Upgrade on your organization.
+
+== Resources
+
+[%header,cols="^.^50,^.^35,^.^15",width="100%",stripes=even]
+.RHEL In-Place Upgrade Resources
+|===
+| Resource | Platform | Estimated time
+
+| https://aap2.demoredhat.com/exercises/ansible_ripu/[RHEL In-place Upgrade Automation Workshop]
+| Demo Red Hat
+| 120 mins
+
+| https://www.redhat.com/en/interactive-labs/ansible[Ansible General Labs]
+| Red Hat
+| 300 mins
+
+|===

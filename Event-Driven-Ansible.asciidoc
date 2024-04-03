@@ -5,7 +5,7 @@ In this section, we'll explore the key resources to start using Event-Driven Ans
 == Resources
 
 [%header,cols="^.^50,^.^35,^.^15",width="100%",stripes=even]
-.Ansible Ligtspeed Resources
+.Event-Driven Ansible Resources
 |===
 | Resource | Platform | Estimated time
 
@@ -13,7 +13,23 @@ In this section, we'll explore the key resources to start using Event-Driven Ans
 | Instruqt
 | 55 mins
 
+| https://www.redhat.com/en/interactive-labs/get-started-event-driven-ansible-rulebooks[Get Started with Event-Driven Ansible and Ansible Rulebooks]
+| Instruqt
+| 30 mins
+
+| https://play.instruqt.com/embed/redhat/tracks/event-driven-netops[Event-Driven Ansible and NetOps]
+| Instruqt
+| 45 mins
+
+| https://play.instruqt.com/embed/redhat/tracks/event-driven-netops[GitOps and Event-Driven Ansible]
+| Instruqt
+| 40 mins
+
 | https://github.com/redhat-developer-demos/Event-driven-ansible[Event-Driven Ansible Demos Repository]
 | GitHub
 | 90 mins
+
+| https://www.redhat.com/en/interactive-labs/ansible[Ansible General Labs]
+| Red Hat
+| 300 mins
 |===

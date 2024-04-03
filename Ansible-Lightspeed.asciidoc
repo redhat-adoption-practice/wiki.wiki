@@ -16,4 +16,8 @@ In this section, we'll explore the key resources to start using Ansible Lightspe
 | https://github.com/ansible/ansible-lightspeed-demos[Ansible Lightspeed Demos Repository]
 | GitHub
 | 120 mins
+
+| https://www.redhat.com/en/interactive-labs/ansible[Ansible General Labs]
+| Red Hat
+| 300 mins
 |===
