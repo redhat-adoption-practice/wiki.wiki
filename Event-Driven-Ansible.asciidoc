@@ -1,0 +1,19 @@
+Event-Driven Ansible marks a significant evolution in automation practices, introducing a dynamic approach where actions are triggered in response to real-time events. Unlike traditional automation, which operates on predefined schedules or triggers, Event-Driven Ansible reacts instantaneously to changes in the environment, enabling organizations to build highly adaptable and responsive systems.
+
+In this section, we'll explore the key resources to start using Event-Driven Ansible.
+
+== Resources
+
+[%header,cols="^.^50,^.^35,^.^15",width="100%",stripes=even]
+.Ansible Ligtspeed Resources
+|===
+| Resource | Platform | Estimated time
+
+| https://play.instruqt.com/embed/redhat/tracks/getting-started-eda-controller[Event-Driven Ansible Controller: Up and running]
+| Instruqt
+| 55 mins
+
+| https://github.com/redhat-developer-demos/Event-driven-ansible[Event-Driven Ansible Demos Repository]
+| GitHub
+| 90 mins
+|===
