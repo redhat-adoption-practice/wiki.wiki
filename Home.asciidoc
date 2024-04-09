@@ -9,89 +9,85 @@ The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive exp
 
 === On Ansible Business Value
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Automation-Metrics-and-Business-Value[Automation Metrics and Business Value]
+- link:Automation-Metrics-and-Business-Value[Automation Metrics and Business Value]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Benefits-of-a-Single-Automation-Platform[Benefits of a Single Automation Platform]
+- link:Benefits-of-a-Single-Automation-Platform[Benefits of a Single Automation Platform]
 
 === On Playbook Developing:
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Avoid-Code-Repetition[Avoid Code Repetition]
+- link:Avoid-Code-Repetition[Avoid Code Repetition]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Avoid-code-repetition-by-using-Jinja2[Avoid code repetition by using Jinja2]
+- link:Avoid-code-repetition-by-using-Jinja2[Avoid code repetition by using Jinja2]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Efficient-usage-of-Facts-and-Variables[Efficient usage of Facts and Variables]
+- link:Efficient-usage-of-Facts-and-Variables[Efficient usage of Facts and Variables]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Risky-File-Permissions[Risky File Permissions]
+- link:Risky-File-Permissions[Risky File Permissions]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Risky-Shell-Pipe[Risky Shell Pipe]
+- link:Risky-Shell-Pipe[Risky Shell Pipe]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Task-that-require-%60when:-result-is-changed%60-should-be-handlers[Task that require `when: result is changed` should be handlers]
+- link:Task-that-require-%60when:-result-is-changed%60-should-be-handlers[Task that require `when: result is changed` should be handlers]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-changed_when[Use changed_when]
+- link:Use-changed_when[Use changed_when]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-Fully-Qualified-Collection-Names[Use Fully Qualified Collection Names]
+- link:Use-Fully-Qualified-Collection-Names[Use Fully Qualified Collection Names]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-handlers-when-tasks-have-dependencies[Use handlers when tasks have dependencies]
+- link:Use-handlers-when-tasks-have-dependencies[Use handlers when tasks have dependencies]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-of-Shell-and-Command-Modules[Use of Shell and Command Modules]
+- link:Use-of-Shell-and-Command-Modules[Use of Shell and Command Modules]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Name-Your-Playbooks[Name Your Playbooks]
+- link:Name-Your-Playbooks[Name Your Playbooks]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-Descriptive-Task-and-Role-Names[Use Descriptive Task and Role Names]
+- link:Use-Descriptive-Task-and-Role-Names[Use Descriptive Task and Role Names]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Separate-Top%E2%80%90Level-Playbooks-by-Role[Separate Top‐Level Playbooks by Role]
+- link:Separate-Top%E2%80%90Level-Playbooks-by-Role[Separate Top‐Level Playbooks by Role]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Follow-the-Modular-Approach[Follow the Modular Approach]
+- link:Follow-the-Modular-Approach[Follow the Modular Approach]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Leverage-Variables-and-Templates[Leverage Variables and Templates]
+- link:Leverage-Variables-and-Templates[Leverage Variables and Templates]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Employ-Idempotent-Tasks[Employ Idempotent Tasks]
+- link:Employ-Idempotent-Tasks[Employ Idempotent Tasks]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-Tags-for-Task-Grouping[Use Tags for Task Grouping]
+- link:Use-Tags-for-Task-Grouping[Use Tags for Task Grouping]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Implement-Error-Handling[Implement Error Handling]
+- link:Implement-Error-Handling[Implement Error Handling]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Test-and-Validate-Your-Playbooks[Test and Validate Your Playbooks]
+- link:Test-and-Validate-Your-Playbooks[Test and Validate Your Playbooks]
 
 === On Inventory Management:
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-Dynamic-Inventory-Sources[Use Dynamic Inventory Sources]
+- link:Use-Dynamic-Inventory-Sources[Use Dynamic Inventory Sources]
 
 === On Content Creation:
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Creating-and-Sharing-Ansible-collections[Creating and Sharing Ansible collections]
+- link:Creating-and-Sharing-Ansible-collections[Creating and Sharing Ansible collections]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Execution-Environments-with-Just-Enough[Execution Environments with Just Enough]
+- link:Execution-Environments-with-Just-Enough[Execution Environments with Just Enough]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-the-Ansible-Builder[Use the Ansible Builder]
+- link:Use-the-Ansible-Builder[Use the Ansible Builder]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-the-Ansible-Linter[Use the Ansible Linter]
+- link:Use-the-Ansible-Linter[Use the Ansible Linter]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Ansible-DevSpaces[Ansible DevSpaces]
+- link:Ansible-DevSpaces[Ansible DevSpaces]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Ansible-Project-Layout[Ansible Project Layout]
+- link:Ansible-Project-Layout[Ansible Project Layout]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Ansible-Lightspeed[Ansible Lightspeed]
+- link:Ansible-Lightspeed[Ansible Lightspeed]
 
 === On Ansible Integrations:
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/ServiceNow-Integration[ServiceNow Integration]
+- link:ServiceNow-Integration[ServiceNow Integration]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Use-GitOps-with-Ansible[Use GitOps with Ansible]
+- link:Use-GitOps-with-Ansible[Use GitOps with Ansible]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Event-Driven-Ansible[Event-Driven Ansible]
+- link:Event-Driven-Ansible[Event-Driven Ansible]
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/RHEL-In-Place-Upgrade[RHEL In-Place Upgrade]
+- link:RHEL-In-Place-Upgrade[RHEL In-Place Upgrade]
 
 === On Platform installation
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Platform-Installation[Platform Installation]
+- link:Platform-Installation[Platform Installation]
 
 === On Platform Sizing
 
-- https://github.com/redhat-adoption-practice/wiki/wiki/Hardware-Requirements[Hardware Requirements]
-- https://github.com/redhat-adoption-practice/wiki/wiki/Estimate-Resource-Consumption-Performance[Estimate Resource Consumption and Performance]
-
-xref:Use-Ansible-Lightspeed.asciidoc[Lightspeed]
-
-link:Use-Ansible-Lightspeed[Lightspeed 2]
+- link:Hardware-Requirements[Hardware Requirements]
+- link:Estimate-Resource-Consumption-Performance[Estimate Resource Consumption and Performance]
