@@ -25,12 +25,16 @@ Use instead :
 ----
 - name: Set mem_size fact
   ansible.builtin.set_fact:
-    mem_size: >-
+    mem_size: >-                                                        // <1>
       {{
-        '16G' if ansible_memtotal_mb / 1024 | int > 14
+        '16G' if ansible_memtotal_mb / 1024 | int > 14                  // <2>
         else
-          '12G' if ansible_memtotal_mb / 1024 | int > 10
+          '12G' if ansible_memtotal_mb / 1024 | int > 10                // <3>
           else
-            '8G'
+            '8G'                                                        // <4>
       }}
 ----
+<1> This line sets the mem_size fact using Jinja2 templating.
+<2> If the total memory exceeds 14GB, the mem_size is set to '16G'.
+<3> If the total memory exceeds 10GB but not 14GB, the mem_size is set to '12G'.
+<4> If the total memory is less than or equal to 10GB, the mem_size is set to '8G' as a default value.

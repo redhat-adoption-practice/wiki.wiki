@@ -17,7 +17,7 @@ The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive exp
 
 - link:Avoid-Code-Repetition[Avoid Code Repetition]
 
-- link:Avoid-code-repetition-by-using-Jinja2[Avoid code repetition by using Jinja2]
+- link:Avoid-Code-Repetition-by-Using-Jinja2[Avoid Code Repetition by Using Jinja2]
 
 - link:Efficient-usage-of-Facts-and-Variables[Efficient usage of Facts and Variables]
 
