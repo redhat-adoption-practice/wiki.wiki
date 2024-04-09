@@ -25,7 +25,7 @@ The Red Hat Hybrid Cloud Ansible Adoption Practice has accumulated extensive exp
 
 - link:Risky-Shell-Pipe[Risky Shell Pipe]
 
-- link:Task-that-require-%60when:-result-is-changed%60-should-be-handlers[Task that require `when: result is changed` should be handlers]
+- link:Task-that-require-when-result-is-changed-should-be-handlers[Task that require `when: result is changed` should be handlers]
 
 - link:Use-changed_when[Use changed_when]
 

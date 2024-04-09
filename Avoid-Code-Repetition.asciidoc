@@ -9,9 +9,12 @@ Use:
   - name: Ensure the installation directory exists and its clean
     ansible.builtin.file:
       path: "directory/"
-      state: "{{ item }}"
+      state: "{{ item }}"                                               # <1>
       mode: '0755'
-    loop:
-      - absent
-      - directory
+    loop:                                                               # <2>
+      - absent                                                          # <3>
+      - directory                                                       # <4>
 ----
+<1> Here we use a Jinja2 template to iterate over the `loop` and set the state dynamically.
+<2> `loop` iterates over multiple states for the `file` module.
+<3> and <4> We use a `loop` to iterate over the states "absent" and "directory" to avoid repeating the file module.
