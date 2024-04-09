@@ -1,0 +1,7 @@
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/ansible-lightspeed-logo.png["Ansible Lightspeed",300,300,float="left",role="center"]
+
+Using Ansible Lightspeed offers enterprise organizations a comprehensive automation solution that enhances agility, accelerates time-to-value, improves operational efficiency, optimizes costs, and mitigates risks. By leveraging Ansible's automation capabilities, organizations can achieve transformative outcomes, drive business growth, and maintain a competitive edge in today's dynamic digital landscape.
+
+* *Accelerated Time-to-Value:* With Ansible Lightspeed, enterprises can accelerate time-to-value by automating repetitive tasks and streamlining complex processes. By automating deployment pipelines, provisioning workflows, and disaster recovery procedures, organizations can expedite software delivery cycles, enhance productivity, and drive innovation.
+
+* *Agility and Scalability:* Ansible Lightspeed empowers enterprise organizations to achieve unparalleled agility and scalability in their IT infrastructure. By automating provisioning, scaling, and management tasks, Ansible enables rapid response to changing business demands, ensuring seamless scalability and resource optimization.
