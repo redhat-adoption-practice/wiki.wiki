@@ -1,7 +1,7 @@
 ifdef::env-github[:relfilesuffix: .adoc]
 
 
-image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/Logo-HCAP.png[RHHCAP-Logo,align='center']
+image::https://github.com/redhat-adoption-practice/wiki/blob/main/images/logo.png[Logo,align='center']
 
 == Red Hat Ansible Adoption Practice Wiki!
 
